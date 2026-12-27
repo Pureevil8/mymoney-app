@@ -3,127 +3,328 @@
 <html lang="bg">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#111827">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MyMoney</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#111827;color:#fff;font-family:Arial,sans-serif;padding:20px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
-h1{font-size:27px;margin:0;color:#86efac}
-h2{font-size:19px}
-.card{background:#1f2937;padding:20px;border-radius:18px;margin-bottom:18px}
-.total{font-size:34px;font-weight:bold;margin:12px 0;color:#86efac}
-small{color:#9ca3af}
-button{border:0;border-radius:12px;padding:13px;background:#22c55e;color:#052e16;font-weight:bold;font-size:15px;cursor:pointer}
-input,select{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #374151;border-radius:10px;background:#111827;color:white;font-size:16px}
-.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #374151}
-.green{color:#86efac}
-.danger{background:#7f1d1d;color:white;padding:7px}
-.full{width:100%}
+body{margin:0;padding:20px;background:#0b1220;color:#f1f5f9;font-family:Arial,sans-serif}
+.wrap{max-width:650px;margin:auto}
+h1{color:#4ade80;margin-bottom:5px}
+h2{font-size:19px;margin-top:25px}
+.card{background:#172235;padding:16px;border-radius:14px;margin:14px 0}
+.total{font-size:32px;color:#4ade80;font-weight:bold}
+input,select,button{width:100%;padding:12px;margin:6px 0;border:0;border-radius:8px;font-size:15px}
+input,select{background:#26364d;color:white}
+button{background:#22c55e;color:#07130b;font-weight:bold;cursor:pointer}
+button.secondary{background:#334155;color:white}
+button.danger{background:#7f1d1d;color:white}
+button.small{width:auto;padding:8px 11px;margin:4px;font-size:13px}
+.item{padding:12px 0;border-bottom:1px solid #334155}
+.item:last-child{border:0}
+.muted{color:#94a3b8;font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.bar{height:10px;background:#334155;border-radius:10px;overflow:hidden;margin:8px 0}
+.fill{height:100%;background:#4ade80}
+.over{background:#f87171}
 </style>
 </head>
 <body>
-<header>
+<div class="wrap">
 <h1>MyMoney 💰</h1>
-<span>🇪🇺 EUR</span>
-</header>
+<div class="muted">Твоите лични финанси · EUR</div>
 
 <div class="card">
-<small>Разходи този месец</small>
+<div class="muted">Разходи този месец</div>
 <div class="total" id="total">0.00 €</div>
-<small>Следи къде отиват парите ти.</small>
 </div>
 
 <div class="card">
-<h2>➕ Добави разход</h2>
-<input id="amount" type="number" placeholder="Сума в евро" min="0.01" step="0.01">
-<input id="note" type="text" placeholder="Описание на разхода">
+<h2 id="formTitle">Добави разход</h2>
+<input id="amount" type="number" min="0.01" step="0.01" placeholder="Сума в евро">
+<input id="note" type="text" placeholder="Описание">
 <select id="category"></select>
-<button class="full" onclick="addExpense()">Запази разхода</button>
+<input id="date" type="date">
+<button id="saveExpense">Добави разход</button>
+<button id="cancelEdit" class="secondary" style="display:none">Отказ</button>
 </div>
 
 <div class="card">
-<h2>📊 Разходи по категории</h2>
+<h2>Бюджети за този месец</h2>
+<div id="budgets"></div>
+</div>
+
+<div class="card">
+<h2>Разходи по категории</h2>
 <div id="stats"></div>
 </div>
 
 <div class="card">
-<h2>🧾 Последни разходи</h2>
+<h2>Последни разходи</h2>
 <div id="expenses"></div>
 </div>
 
 <div class="card">
-<h2>⚙️ Моите категории</h2>
-<input id="newCategory" placeholder="Име на нова категория">
-<button onclick="addCategory()">Добави категория</button>
+<h2>Моите категории</h2>
+<div class="row">
+<input id="newCategory" placeholder="Нова категория">
+<button id="addCategory">Добави</button>
+</div>
 <div id="categories"></div>
+</div>
 </div>
 
 <script>
-let categories=JSON.parse(localStorage.getItem('mm_categories')) || ['Храна','Транспорт','Сметки','Забавления','Пазаруване'];
-let expenses=JSON.parse(localStorage.getItem('mm_expenses')) || [];
+const $ = id => document.getElementById(id);
+const read = (key, fallback) => {
+  try {
+    const value = JSON.parse(localStorage.getItem(key));
+    return value ?? fallback;
+  } catch { return fallback; }
+};
 
-function save(){
-localStorage.setItem('mm_categories',JSON.stringify(categories));
-localStorage.setItem('mm_expenses',JSON.stringify(expenses));
-render();
+let categories = read("mm_categories", ["Храна","Транспорт","Сметки","Забавления","Пазаруване"]);
+let expenses = read("mm_expenses", []);
+let budgets = read("mm_budgets", {});
+let editingIndex = null;
+
+if (!Array.isArray(categories)) categories = ["Храна","Транспорт","Сметки","Забавления","Пазаруване"];
+if (!Array.isArray(expenses)) expenses = [];
+if (!budgets || typeof budgets !== "object" || Array.isArray(budgets)) budgets = {};
+
+function save() {
+  localStorage.setItem("mm_categories", JSON.stringify(categories));
+  localStorage.setItem("mm_expenses", JSON.stringify(expenses));
+  localStorage.setItem("mm_budgets", JSON.stringify(budgets));
 }
 
-function addExpense(){
-let amount=Number(document.getElementById('amount').value);
-let note=document.getElementById('note').value.trim();
-let category=document.getElementById('category').value;
-if(!amount||amount<=0||!category){alert('Въведи валидна сума и категория.');return;}
-expenses.unshift({amount,note,category,date:new Date().toISOString()});
-document.getElementById('amount').value='';
-document.getElementById('note').value='';
-save();
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
 }
 
-function addCategory(){
-let name=document.getElementById('newCategory').value.trim();
-if(!name||categories.includes(name)){alert('Въведи ново име на категория.');return;}
-categories.push(name);
-document.getElementById('newCategory').value='';
-save();
+function localDate(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth()+1).padStart(2,"0");
+  const d = String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
 }
 
-function deleteCategory(name){
-if(expenses.some(e=>e.category===name)){
-alert('Тази категория има разходи. Първо ги премести в друга категория.');
-return;
-}
-categories=categories.filter(c=>c!==name);
-save();
+function currentMonth() {
+  return localDate().slice(0,7);
 }
 
-function render(){
-let month=new Date().toISOString().slice(0,7);
-let current=expenses.filter(e=>e.date.slice(0,7)===month);
-let total=current.reduce((s,e)=>s+e.amount,0);
-document.getElementById('total').textContent=total.toFixed(2)+' €';
-
-document.getElementById('category').innerHTML=categories.map(c=>`<option>${escapeHTML(c)}</option>`).join('');
-
-document.getElementById('categories').innerHTML=categories.map(c=>
-`<div class="row"><span>${escapeHTML(c)}</span><button class="danger" onclick="deleteCategory('${escapeHTML(c).replace(/'/g,'&#39;')}')">Изтрий</button></div>`
-).join('');
-
-let sums={};
-current.forEach(e=>sums[e.category]=(sums[e.category]||0)+e.amount);
-document.getElementById('stats').innerHTML=Object.entries(sums).map(([c,v])=>
-`<div class="row"><span>${escapeHTML(c)}</span><b class="green">${v.toFixed(2)} €</b></div>`
-).join('') || '<small>Все още няма разходи.</small>';
-
-document.getElementById('expenses').innerHTML=current.map(e=>
-`<div class="row"><span>${escapeHTML(e.note||e.category)}<br><small>${escapeHTML(e.category)}</small></span><b>${e.amount.toFixed(2)} €</b></div>`
-).join('') || '<small>Добави първия си разход!</small>';
+function money(value) {
+  return Number(value || 0).toFixed(2) + " €";
 }
 
-function escapeHTML(s){
-return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function thisMonthExpenses() {
+  return expenses.filter(e => String(e.date || "").slice(0,7) === currentMonth());
 }
+
+function render() {
+  save();
+
+  $("category").innerHTML = categories.map(c =>
+    `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`
+  ).join("");
+
+  const monthExpenses = thisMonthExpenses();
+  const total = monthExpenses.reduce((sum,e) => sum + Number(e.amount || 0),0);
+  $("total").textContent = money(total);
+
+  const sums = {};
+  categories.forEach(c => sums[c] = 0);
+  monthExpenses.forEach(e => {
+    if (e.category in sums) sums[e.category] += Number(e.amount || 0);
+  });
+
+  $("stats").innerHTML = categories.map(c =>
+    `<div class="item"><div class="row"><span>${escapeHTML(c)}</span><strong>${money(sums[c])}</strong></div></div>`
+  ).join("") || '<div class="muted">Няма категории.</div>';
+
+  $("expenses").innerHTML = expenses.map((e,i) => ({...e,i}))
+    .sort((a,b) => String(b.date).localeCompare(String(a.date)))
+    .slice(0,30)
+    .map(e => `
+      <div class="item">
+        <div class="row">
+          <div>
+            <strong>${money(e.amount)}</strong>
+            <div>${escapeHTML(e.note || "Без описание")}</div>
+            <div class="muted">${escapeHTML(e.category)} · ${escapeHTML(e.date)}</div>
+          </div>
+          <div>
+            <button class="small secondary" data-edit="${e.i}">Редактирай</button>
+            <button class="small danger" data-delete="${e.i}">Изтрий</button>
+          </div>
+        </div>
+      </div>
+    `).join("") || '<div class="muted">Все още няма разходи.</div>';
+
+  $("categories").innerHTML = categories.map((c,i) => `
+    <div class="item">
+      <div class="row">
+        <strong>${escapeHTML(c)}</strong>
+        <button class="small secondary" data-rename="${i}">Преименувай</button>
+        <button class="small danger" data-catdelete="${i}">Изтрий</button>
+      </div>
+    </div>
+  `).join("") || '<div class="muted">Няма категории.</div>';
+
+  $("budgets").innerHTML = categories.map(c => {
+    const budget = Number(budgets[c] || 0);
+    const spent = sums[c] || 0;
+    const percent = budget > 0 ? Math.min(100, spent / budget * 100) : 0;
+    return `
+      <div class="item">
+        <strong>${escapeHTML(c)}</strong>
+        <div class="muted">Изразходвани: ${money(spent)}${budget > 0 ? " от " + money(budget) : ""}</div>
+        ${budget > 0 ? `<div class="bar"><div class="fill ${spent > budget ? "over" : ""}" style="width:${percent}%"></div></div>` : ""}
+        <div class="row">
+          <input type="number" min="0" step="0.01" placeholder="Бюджет в €" value="${budget || ""}" data-budget="${escapeHTML(c)}">
+          <button class="small secondary" data-savebudget="${escapeHTML(c)}">Запази</button>
+        </div>
+        ${budget > 0 && spent > budget ? '<div class="muted">Внимание: надхвърлен бюджет!</div>' : ""}
+      </div>
+    `;
+  }).join("") || '<div class="muted">Добави категория, за да зададеш бюджет.</div>';
+}
+
+function resetForm() {
+  editingIndex = null;
+  $("amount").value = "";
+  $("note").value = "";
+  $("date").value = localDate();
+  $("formTitle").textContent = "Добави разход";
+  $("saveExpense").textContent = "Добави разход";
+  $("cancelEdit").style.display = "none";
+}
+
+$("date").value = localDate();
+
+$("saveExpense").addEventListener("click", () => {
+  const amount = Number($("amount").value);
+  const note = $("note").value.trim();
+  const category = $("category").value;
+  const date = $("date").value;
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    alert("Въведи валидна сума.");
+    return;
+  }
+  if (!date || !category) {
+    alert("Избери дата и категория.");
+    return;
+  }
+
+  const expense = {amount, note, category, date};
+  if (editingIndex === null) expenses.push(expense);
+  else expenses[editingIndex] = expense;
+
+  resetForm();
+  render();
+});
+
+$("cancelEdit").addEventListener("click", resetForm);
+
+$("expenses").addEventListener("click", event => {
+  const edit = event.target.closest("[data-edit]");
+  const del = event.target.closest("[data-delete]");
+
+  if (edit) {
+    const i = Number(edit.dataset.edit);
+    const e = expenses[i];
+    if (!e) return;
+    editingIndex = i;
+    $("amount").value = e.amount;
+    $("note").value = e.note || "";
+    $("category").value = e.category;
+    $("date").value = e.date;
+    $("formTitle").textContent = "Редактирай разход";
+    $("saveExpense").textContent = "Запази промените";
+    $("cancelEdit").style.display = "block";
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  if (del) {
+    const i = Number(del.dataset.delete);
+    if (confirm("Сигурен ли си, че искаш да изтриеш този разход?")) {
+      expenses.splice(i,1);
+      resetForm();
+      render();
+    }
+  }
+});
+
+$("addCategory").addEventListener("click", () => {
+  const name = $("newCategory").value.trim();
+  if (!name) return;
+  if (categories.some(c => c.toLowerCase() === name.toLowerCase())) {
+    alert("Тази категория вече съществува.");
+    return;
+  }
+  categories.push(name);
+  $("newCategory").value = "";
+  render();
+});
+
+$("categories").addEventListener("click", event => {
+  const rename = event.target.closest("[data-rename]");
+  const del = event.target.closest("[data-catdelete]");
+
+  if (rename) {
+    const i = Number(rename.dataset.rename);
+    const oldName = categories[i];
+    const newName = prompt("Ново име на категорията:", oldName);
+    if (!newName || !newName.trim()) return;
+    const clean = newName.trim();
+
+    if (categories.some((c,index) => index !== i && c.toLowerCase() === clean.toLowerCase())) {
+      alert("Тази категория вече съществува.");
+      return;
+    }
+
+    categories[i] = clean;
+    expenses.forEach(e => { if (e.category === oldName) e.category = clean; });
+    if (budgets[oldName] !== undefined) {
+      budgets[clean] = budgets[oldName];
+      delete budgets[oldName];
+    }
+    render();
+  }
+
+  if (del) {
+    const i = Number(del.dataset.catdelete);
+    const name = categories[i];
+    if (expenses.some(e => e.category === name)) {
+      alert("Не можеш да изтриеш категория, която има записани разходи. Първо премести или изтрий тези разходи.");
+      return;
+    }
+    if (confirm("Да изтрия ли категорията " + name + "?")) {
+      categories.splice(i,1);
+      delete budgets[name];
+      render();
+    }
+  }
+});
+
+$("budgets").addEventListener("click", event => {
+  const button = event.target.closest("[data-savebudget]");
+  if (!button) return;
+  const name = button.dataset.savebudget;
+  const input = $("budgets").querySelector(`[data-budget="${CSS.escape(name)}"]`);
+  const value = Number(input.value);
+
+  if (!Number.isFinite(value) || value < 0) {
+    alert("Въведи валиден бюджет.");
+    return;
+  }
+  if (value === 0) delete budgets[name];
+  else budgets[name] = value;
+  render();
+});
 
 render();
 </script>
