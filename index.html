@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<title>MyMoney</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111827;color:#fff;font-family:Arial,sans-serif;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+h1{font-size:27px;margin:0;color:#86efac}
+h2{font-size:19px}
+.card{background:#1f2937;padding:20px;border-radius:18px;margin-bottom:18px}
+.total{font-size:34px;font-weight:bold;margin:12px 0;color:#86efac}
+small{color:#9ca3af}
+button{border:0;border-radius:12px;padding:13px;background:#22c55e;color:#052e16;font-weight:bold;font-size:15px;cursor:pointer}
+input,select{width:100%;padding:13px;margin:7px 0 14px;border:1px solid #374151;border-radius:10px;background:#111827;color:white;font-size:16px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #374151}
+.green{color:#86efac}
+.danger{background:#7f1d1d;color:white;padding:7px}
+.full{width:100%}
+</style>
+</head>
+<body>
+<header>
+<h1>MyMoney 💰</h1>
+<span>🇪🇺 EUR</span>
+</header>
+
+<div class="card">
+<small>Разходи този месец</small>
+<div class="total" id="total">0.00 €</div>
+<small>Следи къде отиват парите ти.</small>
+</div>
+
+<div class="card">
+<h2>➕ Добави разход</h2>
+<input id="amount" type="number" placeholder="Сума в евро" min="0.01" step="0.01">
+<input id="note" type="text" placeholder="Описание на разхода">
+<select id="category"></select>
+<button class="full" onclick="addExpense()">Запази разхода</button>
+</div>
+
+<div class="card">
+<h2>📊 Разходи по категории</h2>
+<div id="stats"></div>
+</div>
+
+<div class="card">
+<h2>🧾 Последни разходи</h2>
+<div id="expenses"></div>
+</div>
+
+<div class="card">
+<h2>⚙️ Моите категории</h2>
+<input id="newCategory" placeholder="Име на нова категория">
+<button onclick="addCategory()">Добави категория</button>
+<div id="categories"></div>
+</div>
+
+<script>
+let categories=JSON.parse(localStorage.getItem('mm_categories')) || ['Храна','Транспорт','Сметки','Забавления','Пазаруване'];
+let expenses=JSON.parse(localStorage.getItem('mm_expenses')) || [];
+
+function save(){
+localStorage.setItem('mm_categories',JSON.stringify(categories));
+localStorage.setItem('mm_expenses',JSON.stringify(expenses));
+render();
+}
+
+function addExpense(){
+let amount=Number(document.getElementById('amount').value);
+let note=document.getElementById('note').value.trim();
+let category=document.getElementById('category').value;
+if(!amount||amount<=0||!category){alert('Въведи валидна сума и категория.');return;}
+expenses.unshift({amount,note,category,date:new Date().toISOString()});
+document.getElementById('amount').value='';
+document.getElementById('note').value='';
+save();
+}
+
+function addCategory(){
+let name=document.getElementById('newCategory').value.trim();
+if(!name||categories.includes(name)){alert('Въведи ново име на категория.');return;}
+categories.push(name);
+document.getElementById('newCategory').value='';
+save();
+}
+
+function deleteCategory(name){
+if(expenses.some(e=>e.category===name)){
+alert('Тази категория има разходи. Първо ги премести в друга категория.');
+return;
+}
+categories=categories.filter(c=>c!==name);
+save();
+}
+
+function render(){
+let month=new Date().toISOString().slice(0,7);
+let current=expenses.filter(e=>e.date.slice(0,7)===month);
+let total=current.reduce((s,e)=>s+e.amount,0);
+document.getElementById('total').textContent=total.toFixed(2)+' €';
+
+document.getElementById('category').innerHTML=categories.map(c=>`<option>${escapeHTML(c)}</option>`).join('');
+
+document.getElementById('categories').innerHTML=categories.map(c=>
+`<div class="row"><span>${escapeHTML(c)}</span><button class="danger" onclick="deleteCategory('${escapeHTML(c).replace(/'/g,'&#39;')}')">Изтрий</button></div>`
+).join('');
+
+let sums={};
+current.forEach(e=>sums[e.category]=(sums[e.category]||0)+e.amount);
+document.getElementById('stats').innerHTML=Object.entries(sums).map(([c,v])=>
+`<div class="row"><span>${escapeHTML(c)}</span><b class="green">${v.toFixed(2)} €</b></div>`
+).join('') || '<small>Все още няма разходи.</small>';
+
+document.getElementById('expenses').innerHTML=current.map(e=>
+`<div class="row"><span>${escapeHTML(e.note||e.category)}<br><small>${escapeHTML(e.category)}</small></span><b>${e.amount.toFixed(2)} €</b></div>`
+).join('') || '<small>Добави първия си разход!</small>';
+}
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+render();
+</script>
+</body>
+</html>
