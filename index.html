@@ -4,253 +4,349 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1220">
 <title>MyMoney</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px;background:#0b1220;color:#f1f5f9;font-family:Arial,sans-serif}
-.wrap{max-width:650px;margin:auto}
-h1{color:#4ade80;margin-bottom:5px}
-h2{font-size:19px;margin-top:25px}
-.card{background:#172235;padding:16px;border-radius:14px;margin:14px 0}
-.total{font-size:32px;color:#4ade80;font-weight:bold}
-input,select,button{width:100%;padding:12px;margin:6px 0;border:0;border-radius:8px;font-size:15px}
+body{margin:0;padding:16px;background:#0b1220;color:#f1f5f9;font-family:Arial,sans-serif}
+.wrap{max-width:680px;margin:auto}
+h1{color:#4ade80;margin:5px 0}
+h2{font-size:19px;margin:0 0 14px}
+.card{background:#172235;padding:16px;border-radius:16px;margin:14px 0}
+.hero{background:linear-gradient(140deg,#173b32,#172235)}
+.big{font-size:30px;font-weight:bold;color:#4ade80;margin:8px 0}
+.sub{font-size:13px;color:#94a3b8}
+input,select,button{width:100%;padding:13px;margin:5px 0;border:1px solid transparent;border-radius:9px;font-size:15px}
 input,select{background:#26364d;color:white}
 button{background:#22c55e;color:#07130b;font-weight:bold;cursor:pointer}
-button.secondary{background:#334155;color:white}
-button.danger{background:#7f1d1d;color:white}
-button.small{width:auto;padding:8px 11px;margin:4px;font-size:13px}
+button.secondary{background:#3b4d65;color:white}
+button.danger{background:#9f3030;color:white}
+button.small{width:auto;padding:9px 11px;font-size:13px;margin:3px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1;min-width:0}
+.bar{height:10px;background:#334155;border-radius:20px;overflow:hidden;margin:8px 0}
+.fill{height:100%;background:#4ade80;border-radius:20px}
+.fill.over{background:#f87171}
 .item{padding:12px 0;border-bottom:1px solid #334155}
 .item:last-child{border:0}
-.muted{color:#94a3b8;font-size:13px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1}
-.bar{height:10px;background:#334155;border-radius:10px;overflow:hidden;margin:8px 0}
-.fill{height:100%;background:#4ade80}
-.over{background:#f87171}
+.green{color:#4ade80}
+.house{background:linear-gradient(145deg,#173b32,#1d3540)}
+.sectiongap{margin-top:12px}
+.history-month{background:#26364d;color:white;text-align:left;margin:5px 0}
+.history-month.active{background:#245d45;border:1px solid #4ade80}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#26364d;border-radius:10px;padding:12px}
+.chartrow{display:grid;grid-template-columns:42px 1fr 65px;gap:8px;align-items:center;margin:10px 0;font-size:12px}
+.chartbar{height:12px;background:#334155;border-radius:10px;overflow:hidden}
+.chartfill{height:100%;background:#4ade80;border-radius:10px}
 </style>
 </head>
 <body>
 <div class="wrap">
+<header>
 <h1>MyMoney 💰</h1>
-<div class="muted">Твоите лични финанси · EUR</div>
+<div class="sub">Твоите пари. Твоите цели. Твоето спокойствие.</div>
+</header>
 
 <div class="card">
-<div class="muted">Разходи този месец</div>
-<div class="total" id="total">0.00 €</div>
+<h2>📅 Избери месец</h2>
+<input type="month" id="month">
+</div>
+
+<div class="card hero">
+<div class="sub">ОБЩ МЕСЕЧЕН БЮДЖЕТ</div>
+<div class="big" id="monthlyBudgetLabel">0,00 €</div>
+<div class="statgrid">
+<div class="stat"><div class="sub">Изхарчени</div><strong id="spentLabel">0,00 €</strong></div>
+<div class="stat"><div class="sub">Спестени</div><strong id="savedLabel">0,00 €</strong></div>
+<div class="stat"><div class="sub">Остават</div><strong class="green" id="remainingLabel">0,00 €</strong></div>
+<div class="stat"><div class="sub">Използван бюджет</div><strong id="percentLabel">0%</strong></div>
+</div>
+<div class="bar"><div class="fill" id="totalBar" style="width:0%"></div></div>
+<div class="sub" id="budgetMessage">Задай своя месечен бюджет.</div>
+<div class="row sectiongap">
+<input id="monthlyBudgetInput" type="number" min="0" step="0.01" placeholder="Месечен бюджет (€)">
+<button id="saveMonthlyBudget">Запази</button>
+</div>
 </div>
 
 <div class="card">
-<h2 id="formTitle">Добави разход</h2>
-<input id="amount" type="number" min="0.01" step="0.01" placeholder="Сума в евро">
-<input id="note" type="text" placeholder="Описание">
+<h2>➕ Бързо добавяне на разход</h2>
+<input id="amount" type="number" min="0.01" step="0.01" placeholder="Колко похарчи? (€)">
 <select id="category"></select>
-<input id="date" type="date">
+<input id="note" type="text" placeholder="За какво? (по желание)">
+<input id="expenseDate" type="date">
 <button id="saveExpense">Добави разход</button>
-<button id="cancelEdit" class="secondary" style="display:none">Отказ</button>
+<button id="cancelEdit" class="secondary" style="display:none">Отказ от редакцията</button>
 </div>
 
 <div class="card">
-<h2>Бюджети за този месец</h2>
-<div id="budgets"></div>
+<h2>📊 Моите категории</h2>
+<div id="categoryList"></div>
+</div>
+
+<div class="card house">
+<h2>🏡 Моят резерв</h2>
+<div class="sub">Мястото на твоите спестявания</div>
+<div class="big" id="reserveBalance">0,00 €</div>
+<div class="sub">Общо спестени средства</div>
+<div class="bar"><div class="fill" id="reserveBar" style="width:0%"></div></div>
+<div class="sub" id="reserveGoalText">Все още нямаш зададена цел.</div>
+<input id="reserveGoalInput" type="number" min="0" step="0.01" placeholder="Цел за спестяване (€)">
+<button id="saveReserveGoal">Запази целта</button>
+<input id="reserveAmount" type="number" min="0.01" step="0.01" placeholder="Сума (€)">
+<button id="addReserve">+ Добави спестявания</button>
+<button id="withdrawReserve" class="secondary">Изтегли от резерва</button>
+<div class="sub">Резервът е постоянна част от приложението. Не се брои като разход.</div>
 </div>
 
 <div class="card">
-<h2>Разходи по категории</h2>
-<div id="stats"></div>
-</div>
-
-<div class="card">
-<h2>Последни разходи</h2>
+<h2>🧾 Разходи за избрания месец</h2>
 <div id="expenses"></div>
 </div>
 
 <div class="card">
-<h2>Моите категории</h2>
+<h2>📅 История на бюджетите</h2>
+<div class="sub">Избери месец, за да разгледаш неговите резултати.</div>
+<div id="historyList"></div>
+</div>
+
+<div class="card">
+<h2>📈 Разходи през последните 6 месеца</h2>
+<div class="sub">Сравнение на месечните разходи</div>
+<div id="historyChart"></div>
+</div>
+
+<div class="card">
+<h2>⚙️ Управление на категориите</h2>
 <div class="row">
 <input id="newCategory" placeholder="Нова категория">
 <button id="addCategory">Добави</button>
 </div>
-<div id="categories"></div>
+<div id="manageCategories"></div>
+</div>
+
+<div class="sub" style="text-align:center;padding:15px">
+MyMoney · Управлявай парите си разумно 💚
 </div>
 </div>
 
 <script>
-const $ = id => document.getElementById(id);
-const read = (key, fallback) => {
-  try {
-    const value = JSON.parse(localStorage.getItem(key));
-    return value ?? fallback;
-  } catch { return fallback; }
-};
+const $=id=>document.getElementById(id);
 
-let categories = read("mm_categories", ["Храна","Транспорт","Сметки","Забавления","Пазаруване"]);
-let expenses = read("mm_expenses", []);
-let budgets = read("mm_budgets", {});
-let editingIndex = null;
-
-if (!Array.isArray(categories)) categories = ["Храна","Транспорт","Сметки","Забавления","Пазаруване"];
-if (!Array.isArray(expenses)) expenses = [];
-if (!budgets || typeof budgets !== "object" || Array.isArray(budgets)) budgets = {};
-
-function save() {
-  localStorage.setItem("mm_categories", JSON.stringify(categories));
-  localStorage.setItem("mm_expenses", JSON.stringify(expenses));
-  localStorage.setItem("mm_budgets", JSON.stringify(budgets));
+function read(key,fallback){
+  try{
+    const v=JSON.parse(localStorage.getItem(key));
+    return v===null?fallback:v;
+  }catch{return fallback;}
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[char]);
+let categories=read("mm_categories",["Храна","Транспорт","Сметки","Забавления","Пазаруване"]);
+let expenses=read("mm_expenses",[]);
+let oldBudgets=read("mm_budgets",{});
+let monthlyBudgets=read("mm_monthly_budgets",{});
+let categoryBudgets=read("mm_category_budgets",{});
+let reserve=Number(read("mm_reserve_balance",0))||0;
+let reserveGoal=Number(read("mm_reserve_goal",0))||0;
+let reserveHistory=read("mm_reserve_history",[]);
+let editingIndex=null;
+
+if(!Array.isArray(categories))categories=["Храна","Транспорт","Сметки","Забавления","Пазаруване"];
+if(!Array.isArray(expenses))expenses=[];
+if(!Array.isArray(reserveHistory))reserveHistory=[];
+if(!monthlyBudgets||typeof monthlyBudgets!=="object")monthlyBudgets={};
+if(!categoryBudgets||typeof categoryBudgets!=="object")categoryBudgets={};
+
+function localDate(){
+  const d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function money(n){return Number(n||0).toFixed(2)+" €";}
+function selectedMonth(){return $("month").value||localDate().slice(0,7);}
+function monthExpenses(m=selectedMonth()){
+  return expenses.filter(e=>String(e.date||"").slice(0,7)===m);
+}
+function escapeHTML(s){
+  return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function monthSaved(m){
+  return reserveHistory.filter(x=>String(x.date||"").slice(0,7)===m)
+    .reduce((sum,x)=>sum+(x.type==="add"?Number(x.amount||0):-Number(x.amount||0)),0);
+}
+function monthData(m){
+  const list=monthExpenses(m);
+  const spent=list.reduce((s,e)=>s+Number(e.amount||0),0);
+  const saved=monthSaved(m);
+  const budget=Number(monthlyBudgets[m]||0);
+  return {list,spent,saved,budget,remaining:budget-spent-saved};
+}
+function save(){
+  localStorage.setItem("mm_categories",JSON.stringify(categories));
+  localStorage.setItem("mm_expenses",JSON.stringify(expenses));
+  localStorage.setItem("mm_budgets",JSON.stringify(oldBudgets));
+  localStorage.setItem("mm_monthly_budgets",JSON.stringify(monthlyBudgets));
+  localStorage.setItem("mm_category_budgets",JSON.stringify(categoryBudgets));
+  localStorage.setItem("mm_reserve_balance",JSON.stringify(reserve));
+  localStorage.setItem("mm_reserve_goal",JSON.stringify(reserveGoal));
+  localStorage.setItem("mm_reserve_history",JSON.stringify(reserveHistory));
+}
+function monthName(m){
+  const parts=m.split("-");
+  const d=new Date(Number(parts[0]),Number(parts[1])-1,1);
+  return d.toLocaleDateString("bg-BG",{month:"long",year:"numeric"});
 }
 
-function localDate(date = new Date()) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth()+1).padStart(2,"0");
-  const d = String(date.getDate()).padStart(2,"0");
-  return `${y}-${m}-${d}`;
-}
-
-function currentMonth() {
-  return localDate().slice(0,7);
-}
-
-function money(value) {
-  return Number(value || 0).toFixed(2) + " €";
-}
-
-function thisMonthExpenses() {
-  return expenses.filter(e => String(e.date || "").slice(0,7) === currentMonth());
-}
-
-function render() {
+function render(){
   save();
+  const month=selectedMonth();
+  const data=monthData(month);
+  const {spent,saved,budget,remaining}=data;
 
-  $("category").innerHTML = categories.map(c =>
-    `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`
-  ).join("");
+  $("monthlyBudgetLabel").textContent=money(budget);
+  $("spentLabel").textContent=money(spent);
+  $("savedLabel").textContent=money(saved);
+  $("remainingLabel").textContent=money(remaining);
+  $("monthlyBudgetInput").value=budget||"";
 
-  const monthExpenses = thisMonthExpenses();
-  const total = monthExpenses.reduce((sum,e) => sum + Number(e.amount || 0),0);
-  $("total").textContent = money(total);
+  const used=budget>0?(spent+saved)/budget*100:0;
+  $("percentLabel").textContent=budget>0?Math.round(used)+"%":"—";
+  $("totalBar").style.width=Math.min(100,Math.max(0,used))+"%";
+  $("totalBar").classList.toggle("over",used>100);
+  $("budgetMessage").textContent=budget===0?"Задай своя месечен бюджет.":remaining<0?"Внимание: надхвърлил си бюджета!":"Използвал си "+Math.round(used)+"% от бюджета.";
 
-  const sums = {};
-  categories.forEach(c => sums[c] = 0);
-  monthExpenses.forEach(e => {
-    if (e.category in sums) sums[e.category] += Number(e.amount || 0);
-  });
+  $("category").innerHTML=categories.map(c=>`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");
 
-  $("stats").innerHTML = categories.map(c =>
-    `<div class="item"><div class="row"><span>${escapeHTML(c)}</span><strong>${money(sums[c])}</strong></div></div>`
-  ).join("") || '<div class="muted">Няма категории.</div>';
+  const sums={};
+  categories.forEach(c=>sums[c]=0);
+  data.list.forEach(e=>{if(e.category in sums)sums[e.category]+=Number(e.amount||0);});
 
-  $("expenses").innerHTML = expenses.map((e,i) => ({...e,i}))
-    .sort((a,b) => String(b.date).localeCompare(String(a.date)))
-    .slice(0,30)
-    .map(e => `
-      <div class="item">
-        <div class="row">
-          <div>
-            <strong>${money(e.amount)}</strong>
-            <div>${escapeHTML(e.note || "Без описание")}</div>
-            <div class="muted">${escapeHTML(e.category)} · ${escapeHTML(e.date)}</div>
-          </div>
-          <div>
-            <button class="small secondary" data-edit="${e.i}">Редактирай</button>
-            <button class="small danger" data-delete="${e.i}">Изтрий</button>
-          </div>
-        </div>
-      </div>
-    `).join("") || '<div class="muted">Все още няма разходи.</div>';
-
-  $("categories").innerHTML = categories.map((c,i) => `
-    <div class="item">
+  $("categoryList").innerHTML=categories.map(c=>{
+    const cap=Number((categoryBudgets[month]||{})[c]||0);
+    const value=sums[c]||0;
+    const percent=cap>0?value/cap*100:0;
+    return `<div class="item">
+      <div class="row"><strong>${escapeHTML(c)}</strong><strong>${money(value)}</strong></div>
+      <div class="sub">${cap>0?"Лимит: "+money(cap):"Няма зададен лимит"}</div>
+      ${cap>0?`<div class="bar"><div class="fill ${percent>100?"over":""}" style="width:${Math.min(100,percent)}%"></div></div>`:""}
       <div class="row">
-        <strong>${escapeHTML(c)}</strong>
-        <button class="small secondary" data-rename="${i}">Преименувай</button>
-        <button class="small danger" data-catdelete="${i}">Изтрий</button>
+        <input type="number" min="0" step="0.01" placeholder="Лимит (€)" value="${cap||""}" data-cap="${escapeHTML(c)}">
+        <button class="small secondary" data-savecap="${escapeHTML(c)}">Запази</button>
       </div>
+    </div>`;
+  }).join("")||'<div class="sub">Добави категория, за да започнеш.</div>';
+
+  $("expenses").innerHTML=data.list.map(e=>{
+    const i=expenses.indexOf(e);
+    return `<div class="item"><div class="row">
+      <div><strong>${money(e.amount)}</strong>
+      <div>${escapeHTML(e.category)}</div>
+      <div class="sub">${escapeHTML(e.note||"Разход")} · ${escapeHTML(e.date)}</div></div>
+      <div><button class="small secondary" data-edit="${i}">Редактирай</button>
+      <button class="small danger" data-delete="${i}">Изтрий</button></div>
+    </div></div>`;
+  }).join("")||'<div class="sub">Няма разходи за този месец.</div>';
+
+  $("manageCategories").innerHTML=categories.map((c,i)=>`
+    <div class="item"><div class="row"><strong>${escapeHTML(c)}</strong>
+    <button class="small secondary" data-rename="${i}">Преименувай</button>
+    <button class="small danger" data-catdelete="${i}">Изтрий</button></div></div>
+  `).join("");
+
+  $("reserveBalance").textContent=money(reserve);
+  $("reserveGoalInput").value=reserveGoal||"";
+  const progress=reserveGoal>0?Math.min(100,reserve/reserveGoal*100):0;
+  $("reserveBar").style.width=progress+"%";
+  $("reserveGoalText").textContent=reserveGoal>0?
+    "Цел: "+money(reserveGoal)+" · Постигнати "+Math.round(progress)+"%":
+    "Задай цел за своите спестявания.";
+
+  renderHistory();
+}
+
+function renderHistory(){
+  const months=new Set();
+  expenses.forEach(e=>{if(e.date)months.add(String(e.date).slice(0,7));});
+  reserveHistory.forEach(e=>{if(e.date)months.add(String(e.date).slice(0,7));});
+  Object.keys(monthlyBudgets).forEach(m=>months.add(m));
+  months.add(localDate().slice(0,7));
+
+  const sorted=Array.from(months).filter(m=>/^\d{4}-\d{2}$/.test(m)).sort().reverse();
+
+  $("historyList").innerHTML=sorted.map(m=>{
+    const d=monthData(m);
+    const active=m===selectedMonth();
+    return `<button class="history-month ${active?"active":""}" data-history="${m}">
+      <strong>${escapeHTML(monthName(m))}</strong><br>
+      <span class="sub">Разходи: ${money(d.spent)} · Спестявания: ${money(d.saved)}</span><br>
+      <span class="sub">${d.budget>0?"Бюджет: "+money(d.budget):"Няма зададен бюджет"}</span>
+    </button>`;
+  }).join("")||'<div class="sub">Все още няма история.</div>';
+
+  const lastSix=sorted.slice().sort().slice(-6);
+  const values=lastSix.map(m=>({m,spent:monthData(m).spent}));
+  const max=Math.max(1,...values.map(x=>x.spent));
+
+  $("historyChart").innerHTML=values.map(x=>`
+    <div class="chartrow">
+      <span>${escapeHTML(x.m.slice(5,7))}/${escapeHTML(x.m.slice(2,4))}</span>
+      <div class="chartbar"><div class="chartfill" style="width:${x.spent/max*100}%"></div></div>
+      <strong>${money(x.spent)}</strong>
     </div>
-  `).join("") || '<div class="muted">Няма категории.</div>';
-
-  $("budgets").innerHTML = categories.map(c => {
-    const budget = Number(budgets[c] || 0);
-    const spent = sums[c] || 0;
-    const percent = budget > 0 ? Math.min(100, spent / budget * 100) : 0;
-    return `
-      <div class="item">
-        <strong>${escapeHTML(c)}</strong>
-        <div class="muted">Изразходвани: ${money(spent)}${budget > 0 ? " от " + money(budget) : ""}</div>
-        ${budget > 0 ? `<div class="bar"><div class="fill ${spent > budget ? "over" : ""}" style="width:${percent}%"></div></div>` : ""}
-        <div class="row">
-          <input type="number" min="0" step="0.01" placeholder="Бюджет в €" value="${budget || ""}" data-budget="${escapeHTML(c)}">
-          <button class="small secondary" data-savebudget="${escapeHTML(c)}">Запази</button>
-        </div>
-        ${budget > 0 && spent > budget ? '<div class="muted">Внимание: надхвърлен бюджет!</div>' : ""}
-      </div>
-    `;
-  }).join("") || '<div class="muted">Добави категория, за да зададеш бюджет.</div>';
+  `).join("")||'<div class="sub">Няма данни за графиката.</div>';
 }
 
-function resetForm() {
-  editingIndex = null;
-  $("amount").value = "";
-  $("note").value = "";
-  $("date").value = localDate();
-  $("formTitle").textContent = "Добави разход";
-  $("saveExpense").textContent = "Добави разход";
-  $("cancelEdit").style.display = "none";
-}
+$("month").value=localDate().slice(0,7);
+$("expenseDate").value=localDate();
+$("month").addEventListener("change",render);
 
-$("date").value = localDate();
-
-$("saveExpense").addEventListener("click", () => {
-  const amount = Number($("amount").value);
-  const note = $("note").value.trim();
-  const category = $("category").value;
-  const date = $("date").value;
-
-  if (!Number.isFinite(amount) || amount <= 0) {
-    alert("Въведи валидна сума.");
-    return;
-  }
-  if (!date || !category) {
-    alert("Избери дата и категория.");
-    return;
-  }
-
-  const expense = {amount, note, category, date};
-  if (editingIndex === null) expenses.push(expense);
-  else expenses[editingIndex] = expense;
-
-  resetForm();
+$("saveMonthlyBudget").addEventListener("click",()=>{
+  const v=Number($("monthlyBudgetInput").value);
+  if(!Number.isFinite(v)||v<0){alert("Въведи валиден бюджет.");return;}
+  monthlyBudgets[selectedMonth()]=v;
   render();
 });
 
-$("cancelEdit").addEventListener("click", resetForm);
+function resetForm(){
+  editingIndex=null;
+  $("amount").value="";
+  $("note").value="";
+  $("expenseDate").value=localDate();
+  $("saveExpense").textContent="Добави разход";
+  $("cancelEdit").style.display="none";
+}
+$("saveExpense").addEventListener("click",()=>{
+  const amount=Number($("amount").value);
+  const category=$("category").value;
+  const note=$("note").value.trim();
+  const date=$("expenseDate").value;
+  if(!Number.isFinite(amount)||amount<=0){alert("Въведи валидна сума.");return;}
+  if(!category||!date){alert("Избери категория и дата.");return;}
+  const entry={amount,category,note,date};
+  if(editingIndex===null)expenses.push(entry);
+  else expenses[editingIndex]=entry;
+  resetForm();
+  render();
+});
+$("cancelEdit").addEventListener("click",resetForm);
 
-$("expenses").addEventListener("click", event => {
-  const edit = event.target.closest("[data-edit]");
-  const del = event.target.closest("[data-delete]");
-
-  if (edit) {
-    const i = Number(edit.dataset.edit);
-    const e = expenses[i];
-    if (!e) return;
-    editingIndex = i;
-    $("amount").value = e.amount;
-    $("note").value = e.note || "";
-    $("category").value = e.category;
-    $("date").value = e.date;
-    $("formTitle").textContent = "Редактирай разход";
-    $("saveExpense").textContent = "Запази промените";
-    $("cancelEdit").style.display = "block";
-    window.scrollTo({top:0, behavior:"smooth"});
+$("expenses").addEventListener("click",event=>{
+  const edit=event.target.closest("[data-edit]");
+  const del=event.target.closest("[data-delete]");
+  if(edit){
+    const i=Number(edit.dataset.edit),e=expenses[i];
+    if(!e)return;
+    editingIndex=i;
+    $("amount").value=e.amount;
+    $("category").value=e.category;
+    $("note").value=e.note||"";
+    $("expenseDate").value=e.date;
+    $("saveExpense").textContent="Запази промените";
+    $("cancelEdit").style.display="block";
+    window.scrollTo({top:0,behavior:"smooth"});
   }
-
-  if (del) {
-    const i = Number(del.dataset.delete);
-    if (confirm("Сигурен ли си, че искаш да изтриеш този разход?")) {
+  if(del){
+    const i=Number(del.dataset.delete);
+    if(confirm("Да изтрия ли този разход?")){
       expenses.splice(i,1);
       resetForm();
       render();
@@ -258,72 +354,102 @@ $("expenses").addEventListener("click", event => {
   }
 });
 
-$("addCategory").addEventListener("click", () => {
-  const name = $("newCategory").value.trim();
-  if (!name) return;
-  if (categories.some(c => c.toLowerCase() === name.toLowerCase())) {
-    alert("Тази категория вече съществува.");
-    return;
-  }
-  categories.push(name);
-  $("newCategory").value = "";
+$("categoryList").addEventListener("click",event=>{
+  const b=event.target.closest("[data-savecap]");
+  if(!b)return;
+  const name=b.dataset.savecap;
+  const input=Array.from($("categoryList").querySelectorAll("[data-cap]")).find(x=>x.dataset.cap===name);
+  const value=Number(input.value);
+  if(!Number.isFinite(value)||value<0){alert("Въведи валиден лимит.");return;}
+  if(!categoryBudgets[selectedMonth()])categoryBudgets[selectedMonth()]={};
+  categoryBudgets[selectedMonth()][name]=value;
   render();
 });
 
-$("categories").addEventListener("click", event => {
-  const rename = event.target.closest("[data-rename]");
-  const del = event.target.closest("[data-catdelete]");
+$("addCategory").addEventListener("click",()=>{
+  const name=$("newCategory").value.trim();
+  if(!name)return;
+  if(categories.some(c=>c.toLowerCase()===name.toLowerCase())){
+    alert("Тази категория вече съществува.");return;
+  }
+  categories.push(name);
+  $("newCategory").value="";
+  render();
+});
 
-  if (rename) {
-    const i = Number(rename.dataset.rename);
-    const oldName = categories[i];
-    const newName = prompt("Ново име на категорията:", oldName);
-    if (!newName || !newName.trim()) return;
-    const clean = newName.trim();
-
-    if (categories.some((c,index) => index !== i && c.toLowerCase() === clean.toLowerCase())) {
-      alert("Тази категория вече съществува.");
-      return;
+$("manageCategories").addEventListener("click",event=>{
+  const rename=event.target.closest("[data-rename]");
+  const del=event.target.closest("[data-catdelete]");
+  if(rename){
+    const i=Number(rename.dataset.rename),old=categories[i];
+    const value=prompt("Ново име на категорията:",old);
+    if(!value||!value.trim())return;
+    const name=value.trim();
+    if(categories.some((c,j)=>j!==i&&c.toLowerCase()===name.toLowerCase())){
+      alert("Тази категория вече съществува.");return;
     }
-
-    categories[i] = clean;
-    expenses.forEach(e => { if (e.category === oldName) e.category = clean; });
-    if (budgets[oldName] !== undefined) {
-      budgets[clean] = budgets[oldName];
-      delete budgets[oldName];
-    }
+    categories[i]=name;
+    expenses.forEach(e=>{if(e.category===old)e.category=name;});
+    Object.keys(categoryBudgets).forEach(m=>{
+      if(categoryBudgets[m][old]!==undefined){
+        categoryBudgets[m][name]=categoryBudgets[m][old];
+        delete categoryBudgets[m][old];
+      }
+    });
     render();
   }
-
-  if (del) {
-    const i = Number(del.dataset.catdelete);
-    const name = categories[i];
-    if (expenses.some(e => e.category === name)) {
-      alert("Не можеш да изтриеш категория, която има записани разходи. Първо премести или изтрий тези разходи.");
-      return;
+  if(del){
+    const i=Number(del.dataset.catdelete),name=categories[i];
+    if(expenses.some(e=>e.category===name)){
+      alert("Първо премести или изтрий разходите от тази категория.");return;
     }
-    if (confirm("Да изтрия ли категорията " + name + "?")) {
+    if(confirm("Да изтрия ли категорията "+name+"?")){
       categories.splice(i,1);
-      delete budgets[name];
+      Object.keys(categoryBudgets).forEach(m=>delete categoryBudgets[m][name]);
       render();
     }
   }
 });
 
-$("budgets").addEventListener("click", event => {
-  const button = event.target.closest("[data-savebudget]");
-  if (!button) return;
-  const name = button.dataset.savebudget;
-  const input = $("budgets").querySelector(`[data-budget="${CSS.escape(name)}"]`);
-  const value = Number(input.value);
-
-  if (!Number.isFinite(value) || value < 0) {
-    alert("Въведи валиден бюджет.");
-    return;
-  }
-  if (value === 0) delete budgets[name];
-  else budgets[name] = value;
+$("saveReserveGoal").addEventListener("click",()=>{
+  const value=Number($("reserveGoalInput").value);
+  if(!Number.isFinite(value)||value<0){alert("Въведи валидна цел.");return;}
+  reserveGoal=value;
   render();
+});
+
+$("addReserve").addEventListener("click",()=>{
+  const amount=Number($("reserveAmount").value);
+  const month=selectedMonth();
+  const data=monthData(month);
+  if(!Number.isFinite(amount)||amount<=0){alert("Въведи валидна сума.");return;}
+  if(data.budget>0&&amount>data.remaining){
+    alert("Сумата е по-голяма от оставащия бюджет.");return;
+  }
+  if(data.budget===0&&!confirm("Нямаш зададен бюджет. Искаш ли все пак да добавиш спестявания?"))return;
+  reserve+=amount;
+  reserveHistory.push({type:"add",amount,date:localDate()});
+  $("reserveAmount").value="";
+  render();
+});
+
+$("withdrawReserve").addEventListener("click",()=>{
+  const amount=Number($("reserveAmount").value);
+  if(!Number.isFinite(amount)||amount<=0){alert("Въведи сума за изтегляне.");return;}
+  if(amount>reserve){alert("Нямаш толкова средства в резерва.");return;}
+  if(!confirm("Да изтеглиш ли "+money(amount)+" от резерва?"))return;
+  reserve-=amount;
+  reserveHistory.push({type:"withdraw",amount,date:localDate()});
+  $("reserveAmount").value="";
+  render();
+});
+
+$("historyList").addEventListener("click",event=>{
+  const b=event.target.closest("[data-history]");
+  if(!b)return;
+  $("month").value=b.dataset.history;
+  render();
+  window.scrollTo({top:0,behavior:"smooth"});
 });
 
 render();
