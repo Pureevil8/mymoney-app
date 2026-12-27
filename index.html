@@ -395,7 +395,22 @@ function save(){
 function monthExpenses(m=selectedMonth){return expenses.filter(e=>String(e.date||"").slice(0,7)===m)}
 function total(list){return list.reduce((s,e)=>s+(Number(e.amount)||0),0)}
 function monthKey(d){return String(d||"").slice(0,7)}
-
+function formatMonth(m){
+ const [year,month]=m.split("-").map(Number);
+ const locales={
+  bg:"bg-BG",
+  en:"en-GB",
+  ru:"ru-RU",
+  tr:"tr-TR",
+  de:"de-DE",
+  es:"es-ES"
+ };
+ return new Intl.DateTimeFormat(locales[language],{
+  month:"long",
+  year:"numeric"
+ }).format(new Date(year,month-1,1));
+}
+  
 function showPage(name){
  document.querySelectorAll(".screen").forEach(p=>p.classList.remove("active"));
  const page=$("page-"+name);
@@ -532,7 +547,7 @@ function renderMonthlyHistory(){
  months.sort().reverse();
  $("monthlyHistory").innerHTML=months.map(m=>{
   const spent=total(monthExpenses(m)),budget=Number(monthlyBudgets[m])||0;
-  return `<div class="item row"><div><strong>${safe(m)}</strong>
+  return `<div class="item row"><div><strong>${safe(formatMonth(m)).}</strong>
   <div class="muted">${t("monthBudget")}: ${budget?money(budget):t("noBudget")}</div></div>
   <strong class="red">${money(spent)}</strong></div>`;
  }).join("")||`<div class="empty">${t("noHistory")}</div>`;
