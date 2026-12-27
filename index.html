@@ -1,46 +1,237 @@
-const CACHE_NAME = "mymoney-cache-v1";
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
-const FILES_TO_CACHE = [
-  "./",
-  "./index.html",
-  "./manifest.json"
-];
+  
+  
+  
+  
+    
+MyMoney 💰
+  
+    
+  
+        
+        🇧🇬 Български  
+        🇬🇧 English  
+        🇷🇺 Русский  
+        🇹🇷 Türkçe  
+        🇩🇪 Deutsch  
+        🇪🇸 Español  
+        
+        
+        ☰ Меню  
+        
+  
+          Моите категории  
+          Резерв / Спестявания  
+          История по месеци  
+        
+  
+        
+    
+  
+  
+  
+  
+Управлявай парите си по-лесно
+  
+  
+  
+  
 
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(FILES_TO_CACHE))
-  );
-  self.skipWaiting();
-});
+  
+  
+Месечен преглед
+  
+    
 
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
-});
+Месечен бюджет (€)
 
-self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
 
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
+Запази бюджета
 
-      return fetch(event.request).then(response => {
-        if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-        }
-        return response;
-      }).catch(() => caches.match("./index.html"));
-    })
-  );
-});
+  
+  
+    
+Изразходвани€0.00
+  
+    
+Остават€0.00
+  
+    
+Бюджет€0.00
+  
+    
+Използван бюджет0%
+  
+  
+  
+  
+
+  
+
+  
+
+  
+  
+Добави разход
+  
+    
+
+Сума (€)
+
+
+
+
+Описание (по желание)
+
+
+
+  
+  
+    
+  
+      Категория  
+        
+    
+  
+    
+  
+      Дата  
+        
+    
+  
+  
+  
+
+Добави разход
+
+Отказ
+
+
+  
+
+  
+  
+Разходи за месеца
+  
+  
+
+  
+
+  
+  
+
+  
+  
+Бюджет по категории
+  
+  
+
+  
+
+  
+  
+  
+
+  
+  ← Начало  
+  
+  
+    
+Моите категории
+  
+    
+
+  
+      
+    
+Нова категория
+  
+      
+    Добави категория  
+  
+  
+
+  
+  
+
+  
+  ← Начало  
+  
+  
+    
+🏡 Резерв / Спестявания
+  
+    
+  
+      
+Наличен резерв€0.00
+  
+      
+Цел€0.00
+  
+    
+  
+    
+
+  
+
+<label id="reserveGoalInputLabel">Цел за резерва (€)</label>  
+<input id="reserveGoalInput" type="number" min="0" step="0.01" placeholder="">  
+<button class="full" id="saveReserveGoal">Запази целта</button>  
+
+<hr>  
+<label id="reserveAmountLabel">Сума (€)</label>  
+<input id="reserveAmount" type="number" min="0.01" step="0.01" placeholder="">  
+<div class="grid">  
+  <button id="addReserve">Добави към резерва</button>  
+  <button class="secondary" id="withdrawReserve">Изтегли от резерва</button>  
+</div>  
+<h3 id="reserveHistoryTitle">История на резерва</h3>  
+<div id="reserveHistory"></div>  
+
+
+  
+  
+
+  
+  
+
+  
+  ← Начало  
+  
+  
+    
+История по месеци
+  
+    
+
+  
+  
+  
+  
+  
+    
+Разходи за последните 6 месеца
+  
+      
+  
+  
+
+  
+MyMoney · Your money, your control  
+
+  
+  
+  
+
