@@ -1,957 +1,698 @@
-<!DOCTYPE html>
-<html lang="bg">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101827">
-<title>MyMoney</title>
-<style>
-:root{--bg:#101827;--panel:#1b293b;--panel2:#22334a;--text:#f1f5f9;--muted:#a9b8ca;--green:#22c55e;--red:#ef4444;--border:#34465e}
-*{box-sizing:border-box}
-body{margin:0;padding:14px;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-.app{max-width:850px;margin:auto}
-header{margin-bottom:18px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-h1{font-size:25px;margin:8px 0}
-h2{font-size:18px;margin:0 0 14px}
-h3{font-size:15px;margin:12px 0}
-.subtitle,.muted{color:var(--muted);font-size:12px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:15px;margin-bottom:14px}
-.language{width:auto;max-width:145px;padding:9px}
-input,select,button{font:inherit}
-input,select{width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:#111e30;color:white;outline:none}
-input:focus,select:focus{border-color:var(--green)}
-label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
-button{border:0;border-radius:9px;padding:11px 13px;background:var(--green);color:#07150c;font-weight:bold;cursor:pointer}
-button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
-button.danger{background:#7f1d1d;color:white}
-button.small{padding:7px 10px;font-size:12px}
-button:active{opacity:.8}
-.full{width:100%;margin-top:11px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.stat{background:var(--panel2);padding:12px;border-radius:11px;min-width:0}
-.stat small{display:block;color:var(--muted);margin-bottom:7px}
-.stat strong{font-size:19px;overflow-wrap:anywhere}
-.green{color:var(--green)}.red{color:#fb7185}
-.row{display:flex;align-items:center;justify-content:space-between;gap:9px}
-.row>*{min-width:0}
-.month-row{display:flex;gap:8px}
-.progress{height:9px;background:#111e30;border-radius:20px;overflow:hidden;margin-top:9px}
-.progress div{height:100%;background:var(--green);width:0%;transition:width .2s}
-.item{padding:12px 0;border-bottom:1px solid var(--border)}
-.item:last-child{border-bottom:0}
-.item-title{font-weight:bold;overflow-wrap:anywhere}
-.amount{font-weight:bold;white-space:nowrap}
-.empty{color:var(--muted);font-size:13px;padding:12px 0}
-.category-line{margin:14px 0}
-.category-line .progress{margin-top:7px}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
-hr{border:0;border-top:1px solid var(--border);margin:15px 0}
-canvas{width:100%;height:190px;display:block}
-.menu{position:relative}
-.menu summary{list-style:none;cursor:pointer;background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:14px}
-.menu summary::-webkit-details-marker{display:none}
-.menu-options{position:absolute;right:0;top:44px;z-index:5;width:220px;background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:7px;box-shadow:0 8px 25px #0008}
-.menu-options button{display:block;width:100%;text-align:left;margin:3px 0;background:transparent;color:var(--text);font-weight:normal}
-.menu-options button:hover{background:var(--panel2)}
-.screen{display:none}
-.screen.active{display:block}
-.back{margin:0 0 13px}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
-@media(max-width:480px){body{padding:10px}.card{padding:12px}h1{font-size:22px}.stat strong{font-size:16px}.grid{gap:7px}}
-</style>
-</head>
-<body>
-<div class="app">
+<!DOCTYPE html>  <html lang="bg">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<meta name="theme-color" content="#101827">  
+<title>MyMoney</title>  
+<style>  
+:root{--bg:#101827;--panel:#1b293b;--panel2:#22334a;--text:#f1f5f9;--muted:#a9b8ca;--green:#22c55e;--red:#ef4444;--border:#34465e}  
+*{box-sizing:border-box}  
+body{margin:0;padding:14px;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}  
+.app{max-width:850px;margin:auto}  
+header{margin-bottom:18px}  
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}  
+h1{font-size:25px;margin:8px 0}  
+h2{font-size:18px;margin:0 0 14px}  
+h3{font-size:15px;margin:12px 0}  
+.subtitle,.muted{color:var(--muted);font-size:12px}  
+.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:15px;margin-bottom:14px}  
+.language{width:auto;max-width:145px;padding:9px}  
+input,select,button{font:inherit}  
+input,select{width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:#111e30;color:white;outline:none}  
+input:focus,select:focus{border-color:var(--green)}  
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}  
+button{border:0;border-radius:9px;padding:11px 13px;background:var(--green);color:#07150c;font-weight:bold;cursor:pointer}  
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--border)}  
+button.danger{background:#7f1d1d;color:white}  
+button.small{padding:7px 10px;font-size:12px}  
+button:active{opacity:.8}  
+.full{width:100%;margin-top:11px}  
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}  
+.stat{background:var(--panel2);padding:12px;border-radius:11px;min-width:0}  
+.stat small{display:block;color:var(--muted);margin-bottom:7px}  
+.stat strong{font-size:19px;overflow-wrap:anywhere}  
+.green{color:var(--green)}.red{color:#fb7185}  
+.row{display:flex;align-items:center;justify-content:space-between;gap:9px}  
+.row>*{min-width:0}  
+.month-row{display:flex;gap:8px}  
+.progress{height:9px;background:#111e30;border-radius:20px;overflow:hidden;margin-top:9px}  
+.progress div{height:100%;background:var(--green);width:0%;transition:width .2s}  
+.item{padding:12px 0;border-bottom:1px solid var(--border)}  
+.item:last-child{border-bottom:0}  
+.item-title{font-weight:bold;overflow-wrap:anywhere}  
+.amount{font-weight:bold;white-space:nowrap}  
+.empty{color:var(--muted);font-size:13px;padding:12px 0}  
+.category-line{margin:14px 0}  
+.category-line .progress{margin-top:7px}  
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}  
+hr{border:0;border-top:1px solid var(--border);margin:15px 0}  
+canvas{width:100%;height:190px;display:block}  
+.menu{position:relative}  
+.menu summary{list-style:none;cursor:pointer;background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:14px}  
+.menu summary::-webkit-details-marker{display:none}  
+.menu-options{position:absolute;right:0;top:44px;z-index:5;width:220px;background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:7px;box-shadow:0 8px 25px #0008}  
+.menu-options button{display:block;width:100%;text-align:left;margin:3px 0;background:transparent;color:var(--text);font-weight:normal}  
+.menu-options button:hover{background:var(--panel2)}  
+.screen{display:none}  
+.screen.active{display:block}  
+.back{margin:0 0 13px}  
+footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}  
+@media(max-width:480px){body{padding:10px}.card{padding:12px}h1{font-size:22px}.stat strong{font-size:16px}.grid{gap:7px}}  
+</style>  
+</head>  
+<body>  
+<div class="app">  <header>  
+  <div class="topbar">  
+    <h1>MyMoney 💰</h1>  
+    <div class="row">  
+      <select id="language" class="language" aria-label="Language">  
+        <option value="bg">🇧🇬 Български</option>  
+        <option value="en">🇬🇧 English</option>  
+        <option value="ru">🇷🇺 Русский</option>  
+        <option value="tr">🇹🇷 Türkçe</option>  
+        <option value="de">🇩🇪 Deutsch</option>  
+        <option value="es">🇪🇸 Español</option>  
+      </select>  
+      <details class="menu" id="menu">  
+        <summary id="menuButton">☰ Меню</summary>  
+        <div class="menu-options">  
+          <button data-page="categories" id="menuCategories">Моите категории</button>  
+          <button data-page="reserve" id="menuReserve">Резерв / Спестявания</button>  
+          <button data-page="history" id="menuHistory">История по месеци</button>  
+        </div>  
+      </details>  
+    </div>  
+  </div>  
+  <div class="subtitle" id="tagline">Управлявай парите си по-лесно</div>  
+</header>  <!-- НАЧАЛЕН ЕКРАН -->  <main id="page-home" class="screen active">  <section class="card">  
+  <h2 id="monthTitle">Месечен преглед</h2>  
+  <input type="month" id="month">  <label id="monthlyBudgetLabel">Месечен бюджет (€)</label>
+<input type="number" id="monthlyBudget" min="0" step="0.01" placeholder="">
+<button class="full" id="saveMonthlyBudget">Запази бюджета</button>
 
-<header>
-  <div class="topbar">
-    <h1>MyMoney 💰</h1>
-    <div class="row">
-      <select id="language" class="language" aria-label="Language">
-        <option value="bg">🇧🇬 Български</option>
-        <option value="en">🇬🇧 English</option>
-        <option value="ru">🇷🇺 Русский</option>
-        <option value="tr">🇹🇷 Türkçe</option>
-        <option value="de">🇩🇪 Deutsch</option>
-        <option value="es">🇪🇸 Español</option>
-      </select>
-      <details class="menu" id="menu">
-        <summary id="menuButton">☰ Меню</summary>
-        <div class="menu-options">
-          <button data-page="categories" id="menuCategories">Моите категории</button>
-          <button data-page="reserve" id="menuReserve">Резерв / Спестявания</button>
-          <button data-page="history" id="menuHistory">История по месеци</button>
-        </div>
-      </details>
-    </div>
-  </div>
-  <div class="subtitle" id="tagline">Управлявай парите си по-лесно</div>
-</header>
+  <div class="grid" style="margin-top:14px">  
+    <div class="stat"><small id="spentLabel">Изразходвани</small><strong class="red" id="spent">€0.00</strong></div>  
+    <div class="stat"><small id="remainingLabel">Остават</small><strong class="green" id="remaining">€0.00</strong></div>  
+    <div class="stat"><small id="budgetLabel">Бюджет</small><strong id="budgetDisplay">€0.00</strong></div>  
+    <div class="stat"><small id="percentLabel">Използван бюджет</small><strong id="percent">0%</strong></div>  
+  </div>  
+  <div class="progress"><div id="budgetProgress"></div></div>  
+</section>  <section class="card">  
+  <h2 id="addExpenseTitle">Добави разход</h2>  
+  <input type="hidden" id="editingId">  <label id="expenseAmountLabel">Сума (€)</label>
+<input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="">
 
-<main id="page-home" class="screen active">
-<section class="card">
-  <h2 id="monthTitle">Месечен преглед</h2>
-  <input type="month" id="month">
-  <label id="monthlyBudgetLabel">Месечен бюджет (€)</label>
-  <input type="number" id="monthlyBudget" min="0" step="0.01" placeholder="">
-  <button class="full" id="saveMonthlyBudget">Запази бюджета</button>
+<label id="expenseNameLabel">Описание (по желание)</label>
+<input id="expenseName" type="text" placeholder="">
 
-  <div class="grid" style="margin-top:14px">
-    <div class="stat"><small id="spentLabel">Изразходвани</small><strong class="red" id="spent">€0.00</strong></div>
-    <div class="stat"><small id="remainingLabel">Остават</small><strong class="green" id="remaining">€0.00</strong></div>
-    <div class="stat"><small id="budgetLabel">Бюджет</small><strong id="budgetDisplay">€0.00</strong></div>
-    <div class="stat"><small id="percentLabel">Използван бюджет</small><strong id="percent">0%</strong></div>
-  </div>
-  <div class="progress"><div id="budgetProgress"></div></div>
-</section>
+  <div class="grid">  
+    <div>  
+      <label id="expenseCategoryLabel">Категория</label>  
+      <select id="expenseCategory"></select>  
+    </div>  
+    <div>  
+      <label id="expenseDateLabel">Дата</label>  
+      <input id="expenseDate" type="date">  
+    </div>  
+  </div>  <button class="full" id="saveExpense">Добави разход</button>
+<button class="full secondary" id="cancelEdit" hidden>Отказ</button>
 
-<section class="card">
-  <h2 id="addExpenseTitle">Добави разход</h2>
-  <input type="hidden" id="editingId">
-  <label id="expenseAmountLabel">Сума (€)</label>
-  <input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="">
-  <label id="expenseNameLabel">Описание (по желание)</label>
-  <input id="expenseName" type="text" placeholder="">
-  <div class="grid">
-    <div>
-      <label id="expenseCategoryLabel">Категория</label>
-      <select id="expenseCategory"></select>
-    </div>
-    <div>
-      <label id="expenseDateLabel">Дата</label>
-      <input id="expenseDate" type="date">
-    </div>
-  </div>
-  <button class="full" id="saveExpense">Добави разход</button>
-  <button class="full secondary" id="cancelEdit" hidden>Отказ</button>
-</section>
+</section>  <section class="card">  
+  <h2 id="expensesTitle">Разходи за месеца</h2>  
+  <div id="expensesList"></div>  
+</section>  <!-- БЮДЖЕТЪТ ПО КАТЕГОРИИ Е НА НАЧАЛНИЯ ЕКРАН -->  <section class="card">  
+  <h2 id="limitsTitle">Бюджет по категории</h2>  
+  <div id="categoryLimits"></div>  
+</section>  
+</main>  <!-- ЕКРАН МОИТЕ КАТЕГОРИИ -->  <section id="page-categories" class="screen">  
+  <button class="secondary back" data-home id="backCategories">← Начало</button>  
+  <section class="card">  
+    <h2 id="categoriesTitle">Моите категории</h2>  
+    <div id="categoryList"></div>  
+    <hr>  
+    <h3 id="newCategoryTitle">Нова категория</h3>  
+    <input id="newCategory" type="text" placeholder="">  
+    <button class="full" id="addCategory">Добави категория</button>  
+  </section>  
+</section>  <!-- ЕКРАН РЕЗЕРВ -->  <section id="page-reserve" class="screen">  
+  <button class="secondary back" data-home id="backReserve">← Начало</button>  
+  <section class="card">  
+    <h2 id="reserveTitle">🏡 Резерв / Спестявания</h2>  
+    <div class="grid">  
+      <div class="stat"><small id="reserveBalanceLabel">Наличен резерв</small><strong class="green" id="reserveBalance">€0.00</strong></div>  
+      <div class="stat"><small id="reserveGoalLabel">Цел</small><strong id="reserveGoalDisplay">€0.00</strong></div>  
+    </div>  
+    <div class="progress"><div id="reserveProgress"></div></div>  <label id="reserveGoalInputLabel">Цел за резерва (€)</label>  
+<input id="reserveGoalInput" type="number" min="0" step="0.01" placeholder="">  
+<button class="full" id="saveReserveGoal">Запази целта</button>  
 
-<section class="card">
-  <h2 id="expensesTitle">Разходи за месеца</h2>
-  <div id="expensesList"></div>
-</section>
+<hr>  
+<label id="reserveAmountLabel">Сума (€)</label>  
+<input id="reserveAmount" type="number" min="0.01" step="0.01" placeholder="">  
+<div class="grid">  
+  <button id="addReserve">Добави към резерва</button>  
+  <button class="secondary" id="withdrawReserve">Изтегли от резерва</button>  
+</div>  
+<h3 id="reserveHistoryTitle">История на резерва</h3>  
+<div id="reserveHistory"></div>
 
-<section class="card">
-  <h2 id="limitsTitle">Бюджет по категории</h2>
-  <div id="categoryLimits"></div>
-</section>
-</main>
-
-<section id="page-categories" class="screen">
-  <button class="secondary back" data-home id="backCategories">← Начало</button>
-  <section class="card">
-    <h2 id="categoriesTitle">Моите категории</h2>
-    <div id="categoryList"></div>
-    <hr>
-    <h3 id="newCategoryTitle">Нова категория</h3>
-    <input id="newCategory" type="text" placeholder="">
-    <button class="full" id="addCategory">Добави категория</button>
-  </section>
-</section>
-
-<section id="page-reserve" class="screen">
-  <button class="secondary back" data-home id="backReserve">← Начало</button>
-  <section class="card">
-    <h2 id="reserveTitle">🏡 Резерв / Спестявания</h2>
-    <div class="grid">
-      <div class="stat"><small id="reserveBalanceLabel">Наличен резерв</small><strong class="green" id="reserveBalance">€0.00</strong></div>
-      <div class="stat"><small id="reserveGoalLabel">Цел</small><strong id="reserveGoalDisplay">€0.00</strong></div>
-    </div>
-    <div class="progress"><div id="reserveProgress"></div></div>
-    <label id="reserveGoalInputLabel">Цел за резерва (€)</label>
-    <input id="reserveGoalInput" type="number" min="0" step="0.01" placeholder="">
-    <button class="full" id="saveReserveGoal">Запази целта</button>
-    <hr>
-    <label id="reserveAmountLabel">Сума (€)</label>
-    <input id="reserveAmount" type="number" min="0.01" step="0.01" placeholder="">
-    <div class="grid">
-      <button id="addReserve">Добави към резерва</button>
-      <button class="secondary" id="withdrawReserve">Изтегли от резерва</button>
-    </div>
-    <h3 id="reserveHistoryTitle">История на резерва</h3>
-    <div id="reserveHistory"></div>
-  </section>
-</section>
-
-<section id="page-history" class="screen">
-  <button class="secondary back" data-home id="backHistory">← Начало</button>
-  <section class="card">
-    <h2 id="historyTitle">История по месеци</h2>
-    <div id="monthlyHistory"></div>
-  </section>
-  <section class="card">
-    <h2 id="chartTitle">Разходи за последните 6 месеца</h2>
-    <canvas id="chart" width="700" height="190"></canvas>
-  </section>
-</section>
-
-<footer>MyMoney · Your money, your control</footer>
-<script>
-const $=id=>document.getElementById(id);
-
-const translations={
-bg:{
-tagline:"Управлявай парите си по-лесно",menu:"☰ Меню",home:"← Начало",
-monthTitle:"Месечен преглед",monthlyBudgetLabel:"Месечен бюджет (€)",saveMonthlyBudget:"Запази бюджета",
-spentLabel:"Изразходвани",remainingLabel:"Остават",budgetLabel:"Бюджет",percentLabel:"Използван бюджет",
-addExpenseTitle:"Добави разход",expenseAmountLabel:"Сума (€)",expenseNameLabel:"Описание (по желание)",
-expenseCategoryLabel:"Категория",expenseDateLabel:"Дата",saveExpense:"Добави разход",updateExpense:"Запази промените",
-cancelEdit:"Отказ",expensesTitle:"Разходи за месеца",limitsTitle:"Бюджет по категории",
-categoriesTitle:"Моите категории",newCategoryTitle:"Нова категория",addCategory:"Добави категория",
-reserveTitle:"🏡 Резерв / Спестявания",reserveBalanceLabel:"Наличен резерв",reserveGoalLabel:"Цел",
-reserveGoalInputLabel:"Цел за резерва (€)",saveReserveGoal:"Запази целта",reserveAmountLabel:"Сума (€)",
-addReserve:"Добави към резерва",withdrawReserve:"Изтегли от резерва",reserveHistoryTitle:"История на резерва",
-historyTitle:"История по месеци",chartTitle:"Разходи за последните 6 месеца",
-description:"Без описание",categoryName:"Име на категория",edit:"Редактирай",delete:"Изтрий",rename:"Преименувай",
-limit:"Лимит (€)",saveLimit:"Запази лимита",noExpenses:"Няма добавени разходи за този месец.",
-noCategories:"Няма категории.",noHistory:"Все още няма история.",noReserveHistory:"Все още няма движения.",
-enterName:"Въведи име.",enterAmount:"Въведи валидна сума.",enterLimit:"Въведи валиден лимит.",
-enterGoal:"Въведи валидна цел.",categoryExists:"Тази категория вече съществува.",
-confirmDelete:"Сигурни ли сте, че искате да изтриете?",confirmCategory:"Да изтрия ли категорията?",
-newName:"Ново име",noBudget:"Няма зададен бюджет",monthBudget:"Бюджет",
-overLimit:"Над лимита",withinLimit:"В рамките на лимита",reserveAdd:"Вноска в резерва",
-reserveWithdraw:"Теглене от резерва",dateError:"Избери дата."
-},
-en:{
-tagline:"Manage your money more easily",menu:"☰ Menu",home:"← Home",
-monthTitle:"Monthly overview",monthlyBudgetLabel:"Monthly budget (€)",saveMonthlyBudget:"Save budget",
-spentLabel:"Spent",remainingLabel:"Remaining",budgetLabel:"Budget",percentLabel:"Budget used",
-addExpenseTitle:"Add expense",expenseAmountLabel:"Amount (€)",expenseNameLabel:"Description (optional)",
-expenseCategoryLabel:"Category",expenseDateLabel:"Date",saveExpense:"Add expense",updateExpense:"Save changes",
-cancelEdit:"Cancel",expensesTitle:"Monthly expenses",limitsTitle:"Category budgets",
-categoriesTitle:"My categories",newCategoryTitle:"New category",addCategory:"Add category",
-reserveTitle:"🏡 Reserve / Savings",reserveBalanceLabel:"Available reserve",reserveGoalLabel:"Goal",
-reserveGoalInputLabel:"Reserve goal (€)",saveReserveGoal:"Save goal",reserveAmountLabel:"Amount (€)",
-addReserve:"Add to reserve",withdrawReserve:"Withdraw",reserveHistoryTitle:"Reserve history",
-historyTitle:"Monthly history",chartTitle:"Expenses over the last 6 months",
-description:"No description",categoryName:"Category name",edit:"Edit",delete:"Delete",rename:"Rename",
-limit:"Limit (€)",saveLimit:"Save limit",noExpenses:"No expenses for this month.",
-noCategories:"No categories.",noHistory:"No history yet.",noReserveHistory:"No transactions yet.",
-enterName:"Enter a name.",enterAmount:"Enter a valid amount.",enterLimit:"Enter a valid limit.",
-enterGoal:"Enter a valid goal.",categoryExists:"This category already exists.",
-confirmDelete:"Are you sure you want to delete this?",confirmCategory:"Delete this category?",
-newName:"New name",noBudget:"No budget set",monthBudget:"Budget",
-overLimit:"Over limit",withinLimit:"Within limit",reserveAdd:"Reserve deposit",
-reserveWithdraw:"Reserve withdrawal",dateError:"Choose a date."
-},
-ru:{
-tagline:"Управляйте своими деньгами проще",menu:"☰ Меню",home:"← Главная",
-monthTitle:"Обзор месяца",monthlyBudgetLabel:"Месячный бюджет (€)",saveMonthlyBudget:"Сохранить бюджет",
-spentLabel:"Потрачено",remainingLabel:"Осталось",budgetLabel:"Бюджет",percentLabel:"Использовано бюджета",
-addExpenseTitle:"Добавить расход",expenseAmountLabel:"Сумма (€)",expenseNameLabel:"Описание (необязательно)",
-expenseCategoryLabel:"Категория",expenseDateLabel:"Дата",saveExpense:"Добавить расход",updateExpense:"Сохранить изменения",
-cancelEdit:"Отмена",expensesTitle:"Расходы за месяц",limitsTitle:"Бюджет по категориям",
-categoriesTitle:"Мои категории",newCategoryTitle:"Новая категория",addCategory:"Добавить категорию",
-reserveTitle:"🏡 Резерв / Сбережения",reserveBalanceLabel:"Доступный резерв",reserveGoalLabel:"Цель",
-reserveGoalInputLabel:"Цель резерва (€)",saveReserveGoal:"Сохранить цель",reserveAmountLabel:"Сумма (€)",
-addReserve:"Добавить в резерв",withdrawReserve:"Снять",reserveHistoryTitle:"История резерва",
-historyTitle:"История по месяцам",chartTitle:"Расходы за последние 6 месяцев",
-description:"Без описания",categoryName:"Название категории",edit:"Изменить",delete:"Удалить",rename:"Переименовать",
-limit:"Лимит (€)",saveLimit:"Сохранить лимит",noExpenses:"Нет расходов за этот месяц.",
-noCategories:"Нет категорий.",noHistory:"Истории пока нет.",noReserveHistory:"Операций пока нет.",
-enterName:"Введите название.",enterAmount:"Введите правильную сумму.",enterLimit:"Введите правильный лимит.",
-enterGoal:"Введите правильную цель.",categoryExists:"Такая категория уже существует.",
-confirmDelete:"Вы уверены, что хотите удалить?",confirmCategory:"Удалить эту категорию?",
-newName:"Новое название",noBudget:"Бюджет не задан",monthBudget:"Бюджет",
-overLimit:"Лимит превышен",withinLimit:"В пределах лимита",reserveAdd:"Пополнение резерва",
-reserveWithdraw:"Снятие из резерва",dateError:"Выберите дату."
-},
-tr:{
-tagline:"Paranızı daha kolay yönetin",menu:"☰ Menü",home:"← Ana sayfa",
-monthTitle:"Aylık genel bakış",monthlyBudgetLabel:"Aylık bütçe (€)",saveMonthlyBudget:"Bütçeyi kaydet",
-spentLabel:"Harcanan",remainingLabel:"Kalan",budgetLabel:"Bütçe",percentLabel:"Kullanılan bütçe",
-addExpenseTitle:"Gider ekle",expenseAmountLabel:"Tutar (€)",expenseNameLabel:"Açıklama (isteğe bağlı)",
-expenseCategoryLabel:"Kategori",expenseDateLabel:"Tarih",saveExpense:"Gider ekle",updateExpense:"Değişiklikleri kaydet",
-cancelEdit:"İptal",expensesTitle:"Aylık giderler",limitsTitle:"Kategori bütçeleri",
-categoriesTitle:"Kategorilerim",newCategoryTitle:"Yeni kategori",addCategory:"Kategori ekle",
-reserveTitle:"🏡 Birikim / Tasarruf",reserveBalanceLabel:"Mevcut birikim",reserveGoalLabel:"Hedef",
-reserveGoalInputLabel:"Birikim hedefi (€)",saveReserveGoal:"Hedefi kaydet",reserveAmountLabel:"Tutar (€)",
-addReserve:"Birikime ekle",withdrawReserve:"Para çek",reserveHistoryTitle:"Birikim geçmişi",
-historyTitle:"Aylık geçmiş",chartTitle:"Son 6 ayın giderleri",
-description:"Açıklama yok",categoryName:"Kategori adı",edit:"Düzenle",delete:"Sil",rename:"Yeniden adlandır",
-limit:"Limit (€)",saveLimit:"Limiti kaydet",noExpenses:"Bu ay gider yok.",noCategories:"Kategori yok.",
-noHistory:"Henüz geçmiş yok.",noReserveHistory:"Henüz işlem yok.",enterName:"Bir ad girin.",
-enterAmount:"Geçerli bir tutar girin.",enterLimit:"Geçerli bir limit girin.",enterGoal:"Geçerli bir hedef girin.",
-categoryExists:"Bu kategori zaten var.",confirmDelete:"Silmek istediğinizden emin misiniz?",
-confirmCategory:"Bu kategori silinsin mi?",newName:"Yeni ad",noBudget:"Bütçe belirlenmedi",monthBudget:"Bütçe",
-overLimit:"Limit aşıldı",withinLimit:"Limit dahilinde",reserveAdd:"Birikim ekleme",
-reserveWithdraw:"Birikim çekme",dateError:"Bir tarih seçin."
-},
-de:{
-tagline:"Verwalte dein Geld einfacher",menu:"☰ Menü",home:"← Startseite",
-monthTitle:"Monatsübersicht",monthlyBudgetLabel:"Monatsbudget (€)",saveMonthlyBudget:"Budget speichern",
-spentLabel:"Ausgegeben",remainingLabel:"Übrig",budgetLabel:"Budget",percentLabel:"Budget verwendet",
-addExpenseTitle:"Ausgabe hinzufügen",expenseAmountLabel:"Betrag (€)",expenseNameLabel:"Beschreibung (optional)",
-expenseCategoryLabel:"Kategorie",expenseDateLabel:"Datum",saveExpense:"Ausgabe hinzufügen",updateExpense:"Änderungen speichern",
-cancelEdit:"Abbrechen",expensesTitle:"Monatliche Ausgaben",limitsTitle:"Kategoriebudgets",
-categoriesTitle:"Meine Kategorien",newCategoryTitle:"Neue Kategorie",addCategory:"Kategorie hinzufügen",
-reserveTitle:"🏡 Rücklage / Ersparnisse",reserveBalanceLabel:"Verfügbare Rücklage",reserveGoalLabel:"Ziel",
-reserveGoalInputLabel:"Rücklagenziel (€)",saveReserveGoal:"Ziel speichern",reserveAmountLabel:"Betrag (€)",
-addReserve:"Zur Rücklage hinzufügen",withdrawReserve:"Abheben",reserveHistoryTitle:"Rücklagenverlauf",
-historyTitle:"Monatsverlauf",chartTitle:"Ausgaben der letzten 6 Monate",
-description:"Keine Beschreibung",categoryName:"Kategoriename",edit:"Bearbeiten",delete:"Löschen",rename:"Umbenennen",
-limit:"Limit (€)",saveLimit:"Limit speichern",noExpenses:"Keine Ausgaben in diesem Monat.",
-noCategories:"Keine Kategorien.",noHistory:"Noch kein Verlauf.",noReserveHistory:"Noch keine Bewegungen.",
-enterName:"Bitte einen Namen eingeben.",enterAmount:"Bitte einen gültigen Betrag eingeben.",
-enterLimit:"Bitte ein gültiges Limit eingeben.",enterGoal:"Bitte ein gültiges Ziel eingeben.",
-categoryExists:"Diese Kategorie existiert bereits.",confirmDelete:"Möchtest du das wirklich löschen?",
-confirmCategory:"Diese Kategorie löschen?",newName:"Neuer Name",noBudget:"Kein Budget festgelegt",monthBudget:"Budget",
-overLimit:"Limit überschritten",withinLimit:"Innerhalb des Limits",reserveAdd:"Einzahlung",
-reserveWithdraw:"Abhebung",dateError:"Bitte ein Datum auswählen."
-},
-es:{
-tagline:"Administra tu dinero más fácilmente",menu:"☰ Menú",home:"← Inicio",
-monthTitle:"Resumen mensual",monthlyBudgetLabel:"Presupuesto mensual (€)",saveMonthlyBudget:"Guardar presupuesto",
-spentLabel:"Gastado",remainingLabel:"Restante",budgetLabel:"Presupuesto",percentLabel:"Presupuesto utilizado",
-addExpenseTitle:"Añadir gasto",expenseAmountLabel:"Importe (€)",expenseNameLabel:"Descripción (opcional)",
-expenseCategoryLabel:"Categoría",expenseDateLabel:"Fecha",saveExpense:"Añadir gasto",updateExpense:"Guardar cambios",
-cancelEdit:"Cancelar",expensesTitle:"Gastos del mes",limitsTitle:"Presupuestos por categoría",
-categoriesTitle:"Mis categorías",newCategoryTitle:"Nueva categoría",addCategory:"Añadir categoría",
-reserveTitle:"🏡 Reserva / Ahorros",reserveBalanceLabel:"Reserva disponible",reserveGoalLabel:"Objetivo",
-reserveGoalInputLabel:"Objetivo de reserva (€)",saveReserveGoal:"Guardar objetivo",reserveAmountLabel:"Importe (€)",
-addReserve:"Añadir a la reserva",withdrawReserve:"Retirar",reserveHistoryTitle:"Historial de reserva",
-historyTitle:"Historial mensual",chartTitle:"Gastos de los últimos 6 meses",
-description:"Sin descripción",categoryName:"Nombre de categoría",edit:"Editar",delete:"Eliminar",rename:"Renombrar",
-limit:"Límite (€)",saveLimit:"Guardar límite",noExpenses:"No hay gastos este mes.",noCategories:"No hay categorías.",
-noHistory:"Todavía no hay historial.",noReserveHistory:"Todavía no hay movimientos.",
-enterName:"Introduce un nombre.",enterAmount:"Introduce un importe válido.",enterLimit:"Introduce un límite válido.",
-enterGoal:"Introduce un objetivo válido.",categoryExists:"Esta categoría ya existe.",
-confirmDelete:"¿Seguro que quieres eliminarlo?",confirmCategory:"¿Eliminar esta categoría?",
-newName:"Nuevo nombre",noBudget:"No hay presupuesto definido",monthBudget:"Presupuesto",
-overLimit:"Límite superado",withinLimit:"Dentro del límite",reserveAdd:"Ingreso en reserva",
-reserveWithdraw:"Retirada de reserva",dateError:"Elige una fecha."
-}
+  </section>  
+</section>  <!-- ЕКРАН ИСТОРИЯ -->  <section id="page-history" class="screen">  
+  <button class="secondary back" data-home id="backHistory">← Начало</button>  
+  <section class="card">  
+    <h2 id="historyTitle">История по месеци</h2>  
+    <div id="monthlyHistory"></div>  
+  </section>  
+  <section class="card">  
+    <h2 id="chartTitle">Разходи за последните 6 месеца</h2>  
+    <canvas id="chart" width="700" height="190"></canvas>  
+  </section>  
+</section>  <footer>MyMoney · Your money, your control</footer>  
+</div>  <script>  
+const $=id=>document.getElementById(id);  
+  
+const translations={  
+bg:{  
+tagline:"Управлявай парите си по-лесно",menu:"☰ Меню",home:"← Начало",  
+monthTitle:"Месечен преглед",monthlyBudgetLabel:"Месечен бюджет (€)",saveMonthlyBudget:"Запази бюджета",  
+spentLabel:"Изразходвани",remainingLabel:"Остават",budgetLabel:"Бюджет",percentLabel:"Използван бюджет",  
+addExpenseTitle:"Добави разход",expenseAmountLabel:"Сума (€)",expenseNameLabel:"Описание (по желание)",  
+expenseCategoryLabel:"Категория",expenseDateLabel:"Дата",saveExpense:"Добави разход",updateExpense:"Запази промените",  
+cancelEdit:"Отказ",expensesTitle:"Разходи за месеца",limitsTitle:"Бюджет по категории",  
+categoriesTitle:"Моите категории",newCategoryTitle:"Нова категория",addCategory:"Добави категория",  
+reserveTitle:"🏡 Резерв / Спестявания",reserveBalanceLabel:"Наличен резерв",reserveGoalLabel:"Цел",  
+reserveGoalInputLabel:"Цел за резерва (€)",saveReserveGoal:"Запази целта",reserveAmountLabel:"Сума (€)",  
+addReserve:"Добави към резерва",withdrawReserve:"Изтегли от резерва",reserveHistoryTitle:"История на резерва",  
+historyTitle:"История по месеци",chartTitle:"Разходи за последните 6 месеца",  
+description:"Без описание",categoryName:"Име на категория",edit:"Редактирай",delete:"Изтрий",rename:"Преименувай",  
+limit:"Лимит (€)",saveLimit:"Запази лимита",noExpenses:"Няма добавени разходи за този месец.",  
+noCategories:"Няма категории.",noHistory:"Все още няма история.",noReserveHistory:"Все още няма движения.",  
+enterName:"Въведи име.",enterAmount:"Въведи валидна сума.",enterLimit:"Въведи валиден лимит.",  
+enterGoal:"Въведи валидна цел.",categoryExists:"Тази категория вече съществува.",  
+confirmDelete:"Сигурни ли сте, че искате да изтриете?",confirmCategory:"Да изтрия ли категорията?",  
+newName:"Ново име",noBudget:"Няма зададен бюджет",monthBudget:"Бюджет",  
+overLimit:"Над лимита",withinLimit:"В рамките на лимита",reserveAdd:"Вноска в резерва",  
+reserveWithdraw:"Теглене от резерва",dateError:"Избери дата."  
+},  
+en:{  
+tagline:"Manage your money more easily",menu:"☰ Menu",home:"← Home",  
+monthTitle:"Monthly overview",monthlyBudgetLabel:"Monthly budget (€)",saveMonthlyBudget:"Save budget",  
+spentLabel:"Spent",remainingLabel:"Remaining",budgetLabel:"Budget",percentLabel:"Budget used",  
+addExpenseTitle:"Add expense",expenseAmountLabel:"Amount (€)",expenseNameLabel:"Description (optional)",  
+expenseCategoryLabel:"Category",expenseDateLabel:"Date",saveExpense:"Add expense",updateExpense:"Save changes",  
+cancelEdit:"Cancel",expensesTitle:"Monthly expenses",limitsTitle:"Category budgets",  
+categoriesTitle:"My categories",newCategoryTitle:"New category",addCategory:"Add category",  
+reserveTitle:"🏡 Reserve / Savings",reserveBalanceLabel:"Available reserve",reserveGoalLabel:"Goal",  
+reserveGoalInputLabel:"Reserve goal (€)",saveReserveGoal:"Save goal",reserveAmountLabel:"Amount (€)",  
+addReserve:"Add to reserve",withdrawReserve:"Withdraw",reserveHistoryTitle:"Reserve history",  
+historyTitle:"Monthly history",chartTitle:"Expenses over the last 6 months",  
+description:"No description",categoryName:"Category name",edit:"Edit",delete:"Delete",rename:"Rename",  
+limit:"Limit (€)",saveLimit:"Save limit",noExpenses:"No expenses for this month.",  
+noCategories:"No categories.",noHistory:"No history yet.",noReserveHistory:"No transactions yet.",  
+enterName:"Enter a name.",enterAmount:"Enter a valid amount.",enterLimit:"Enter a valid limit.",  
+enterGoal:"Enter a valid goal.",categoryExists:"This category already exists.",  
+confirmDelete:"Are you sure you want to delete this?",confirmCategory:"Delete this category?",  
+newName:"New name",noBudget:"No budget set",monthBudget:"Budget",  
+overLimit:"Over limit",withinLimit:"Within limit",reserveAdd:"Reserve deposit",  
+reserveWithdraw:"Reserve withdrawal",dateError:"Choose a date."  
+},  
+ru:{  
+tagline:"Управляйте своими деньгами проще",menu:"☰ Меню",home:"← Главная",  
+monthTitle:"Обзор месяца",monthlyBudgetLabel:"Месячный бюджет (€)",saveMonthlyBudget:"Сохранить бюджет",  
+spentLabel:"Потрачено",remainingLabel:"Осталось",budgetLabel:"Бюджет",percentLabel:"Использовано бюджета",  
+addExpenseTitle:"Добавить расход",expenseAmountLabel:"Сумма (€)",expenseNameLabel:"Описание (необязательно)",  
+expenseCategoryLabel:"Категория",expenseDateLabel:"Дата",saveExpense:"Добавить расход",updateExpense:"Сохранить изменения",  
+cancelEdit:"Отмена",expensesTitle:"Расходы за месяц",limitsTitle:"Бюджет по категориям",  
+categoriesTitle:"Мои категории",newCategoryTitle:"Новая категория",addCategory:"Добавить категорию",  
+reserveTitle:"🏡 Резерв / Сбережения",reserveBalanceLabel:"Доступный резерв",reserveGoalLabel:"Цель",  
+reserveGoalInputLabel:"Цель резерва (€)",saveReserveGoal:"Сохранить цель",reserveAmountLabel:"Сумма (€)",  
+addReserve:"Добавить в резерв",withdrawReserve:"Снять",reserveHistoryTitle:"История резерва",  
+historyTitle:"История по месяцам",chartTitle:"Расходы за последние 6 месяцев",  
+description:"Без описания",categoryName:"Название категории",edit:"Изменить",delete:"Удалить",rename:"Переименовать",  
+limit:"Лимит (€)",saveLimit:"Сохранить лимит",noExpenses:"Нет расходов за этот месяц.",  
+noCategories:"Нет категорий.",noHistory:"Истории пока нет.",noReserveHistory:"Операций пока нет.",  
+enterName:"Введите название.",enterAmount:"Введите правильную сумму.",enterLimit:"Введите правильный лимит.",  
+enterGoal:"Введите правильную цель.",categoryExists:"Такая категория уже существует.",  
+confirmDelete:"Вы уверены, что хотите удалить?",confirmCategory:"Удалить эту категорию?",  
+newName:"Новое название",noBudget:"Бюджет не задан",monthBudget:"Бюджет",  
+overLimit:"Лимит превышен",withinLimit:"В пределах лимита",reserveAdd:"Пополнение резерва",  
+reserveWithdraw:"Снятие из резерва",dateError:"Выберите дату."  
+},  
+tr:{  
+tagline:"Paranızı daha kolay yönetin",menu:"☰ Menü",home:"← Ana sayfa",  
+monthTitle:"Aylık genel bakış",monthlyBudgetLabel:"Aylık bütçe (€)",saveMonthlyBudget:"Bütçeyi kaydet",  
+spentLabel:"Harcanan",remainingLabel:"Kalan",budgetLabel:"Bütçe",percentLabel:"Kullanılan bütçe",  
+addExpenseTitle:"Gider ekle",expenseAmountLabel:"Tutar (€)",expenseNameLabel:"Açıklama (isteğe bağlı)",  
+expenseCategoryLabel:"Kategori",expenseDateLabel:"Tarih",saveExpense:"Gider ekle",updateExpense:"Değişiklikleri kaydet",  
+cancelEdit:"İptal",expensesTitle:"Aylık giderler",limitsTitle:"Kategori bütçeleri",  
+categoriesTitle:"Kategorilerim",newCategoryTitle:"Yeni kategori",addCategory:"Kategori ekle",  
+reserveTitle:"🏡 Birikim / Tasarruf",reserveBalanceLabel:"Mevcut birikim",reserveGoalLabel:"Hedef",  
+reserveGoalInputLabel:"Birikim hedefi (€)",saveReserveGoal:"Hedefi kaydet",reserveAmountLabel:"Tutar (€)",  
+addReserve:"Birikime ekle",withdrawReserve:"Para çek",reserveHistoryTitle:"Birikim geçmişi",  
+historyTitle:"Aylık geçmiş",chartTitle:"Son 6 ayın giderleri",  
+description:"Açıklama yok",categoryName:"Kategori adı",edit:"Düzenle",delete:"Sil",rename:"Yeniden adlandır",  
+limit:"Limit (€)",saveLimit:"Limiti kaydet",noExpenses:"Bu ay gider yok.",noCategories:"Kategori yok.",  
+noHistory:"Henüz geçmiş yok.",noReserveHistory:"Henüz işlem yok.",enterName:"Bir ad girin.",  
+enterAmount:"Geçerli bir tutar girin.",enterLimit:"Geçerli bir limit girin.",enterGoal:"Geçerli bir hedef girin.",  
+categoryExists:"Bu kategori zaten var.",confirmDelete:"Silmek istediğinizden emin misiniz?",  
+confirmCategory:"Bu kategori silinsin mi?",newName:"Yeni ad",noBudget:"Bütçe belirlenmedi",monthBudget:"Bütçe",  
+overLimit:"Limit aşıldı",withinLimit:"Limit dahilinde",reserveAdd:"Birikim ekleme",  
+reserveWithdraw:"Birikim çekme",dateError:"Bir tarih seçin."  
+},  
+de:{  
+tagline:"Verwalte dein Geld einfacher",menu:"☰ Menü",home:"← Startseite",  
+monthTitle:"Monatsübersicht",monthlyBudgetLabel:"Monatsbudget (€)",saveMonthlyBudget:"Budget speichern",  
+spentLabel:"Ausgegeben",remainingLabel:"Übrig",budgetLabel:"Budget",percentLabel:"Budget verwendet",  
+addExpenseTitle:"Ausgabe hinzufügen",expenseAmountLabel:"Betrag (€)",expenseNameLabel:"Beschreibung (optional)",  
+expenseCategoryLabel:"Kategorie",expenseDateLabel:"Datum",saveExpense:"Ausgabe hinzufügen",updateExpense:"Änderungen speichern",  
+cancelEdit:"Abbrechen",expensesTitle:"Monatliche Ausgaben",limitsTitle:"Kategoriebudgets",  
+categoriesTitle:"Meine Kategorien",newCategoryTitle:"Neue Kategorie",addCategory:"Kategorie hinzufügen",  
+reserveTitle:"🏡 Rücklage / Ersparnisse",reserveBalanceLabel:"Verfügbare Rücklage",reserveGoalLabel:"Ziel",  
+reserveGoalInputLabel:"Rücklagenziel (€)",saveReserveGoal:"Ziel speichern",reserveAmountLabel:"Betrag (€)",  
+addReserve:"Zur Rücklage hinzufügen",withdrawReserve:"Abheben",reserveHistoryTitle:"Rücklagenverlauf",  
+historyTitle:"Monatsverlauf",chartTitle:"Ausgaben der letzten 6 Monate",  
+description:"Keine Beschreibung",categoryName:"Kategoriename",edit:"Bearbeiten",delete:"Löschen",rename:"Umbenennen",  
+limit:"Limit (€)",saveLimit:"Limit speichern",noExpenses:"Keine Ausgaben in diesem Monat.",  
+noCategories:"Keine Kategorien.",noHistory:"Noch kein Verlauf.",noReserveHistory:"Noch keine Bewegungen.",  
+enterName:"Bitte einen Namen eingeben.",enterAmount:"Bitte einen gültigen Betrag eingeben.",  
+enterLimit:"Bitte ein gültiges Limit eingeben.",enterGoal:"Bitte ein gültiges Ziel eingeben.",  
+categoryExists:"Diese Kategorie existiert bereits.",confirmDelete:"Möchtest du das wirklich löschen?",  
+confirmCategory:"Diese Kategorie löschen?",newName:"Neuer Name",noBudget:"Kein Budget festgelegt",monthBudget:"Budget",  
+overLimit:"Limit überschritten",withinLimit:"Innerhalb des Limits",reserveAdd:"Einzahlung",  
+reserveWithdraw:"Abhebung",dateError:"Bitte ein Datum auswählen."  
+},  
+es:{  
+tagline:"Administra tu dinero más fácilmente",menu:"☰ Menú",home:"← Inicio",  
+monthTitle:"Resumen mensual",monthlyBudgetLabel:"Presupuesto mensual (€)",saveMonthlyBudget:"Guardar presupuesto",  
+spentLabel:"Gastado",remainingLabel:"Restante",budgetLabel:"Presupuesto",percentLabel:"Presupuesto utilizado",  
+addExpenseTitle:"Añadir gasto",expenseAmountLabel:"Importe (€)",expenseNameLabel:"Descripción (opcional)",  
+expenseCategoryLabel:"Categoría",expenseDateLabel:"Fecha",saveExpense:"Añadir gasto",updateExpense:"Guardar cambios",  
+cancelEdit:"Cancelar",expensesTitle:"Gastos del mes",limitsTitle:"Presupuestos por categoría",  
+categoriesTitle:"Mis categorías",newCategoryTitle:"Nueva categoría",addCategory:"Añadir categoría",  
+reserveTitle:"🏡 Reserva / Ahorros",reserveBalanceLabel:"Reserva disponible",reserveGoalLabel:"Objetivo",  
+reserveGoalInputLabel:"Objetivo de reserva (€)",saveReserveGoal:"Guardar objetivo",reserveAmountLabel:"Importe (€)",  
+addReserve:"Añadir a la reserva",withdrawReserve:"Retirar",reserveHistoryTitle:"Historial de reserva",  
+historyTitle:"Historial mensual",chartTitle:"Gastos de los últimos 6 meses",  
+description:"Sin descripción",categoryName:"Nombre de categoría",edit:"Editar",delete:"Eliminar",rename:"Renombrar",  
+limit:"Límite (€)",saveLimit:"Guardar límite",noExpenses:"No hay gastos este mes.",noCategories:"No hay categorías.",  
+noHistory:"Todavía no hay historial.",noReserveHistory:"Todavía no hay movimientos.",  
+enterName:"Introduce un nombre.",enterAmount:"Introduce un importe válido.",enterLimit:"Introduce un límite válido.",  
+enterGoal:"Introduce un objetivo válido.",categoryExists:"Esta categoría ya existe.",  
+confirmDelete:"¿Seguro que quieres eliminarlo?",confirmCategory:"¿Eliminar esta categoría?",  
+newName:"Nuevo nombre",noBudget:"No hay presupuesto definido",monthBudget:"Presupuesto",  
+overLimit:"Límite superado",withinLimit:"Dentro del límite",reserveAdd:"Ingreso en reserva",  
+reserveWithdraw:"Retirada de reserva",dateError:"Elige una fecha."  
+}  
+};  
+  
+const defaults=["Храна","Транспорт","Сметки","Забавления","Пазаруване"];  
+const categoryNames={  
+"Храна":{en:"Food",ru:"Еда",tr:"Yemek",de:"Essen",es:"Comida"},  
+"Транспорт":{en:"Transport",ru:"Транспорт",tr:"Ulaşım",de:"Transport",es:"Transporte"},  
+"Сметки":{en:"Bills",ru:"Счета",tr:"Faturalar",de:"Rechnungen",es:"Facturas"},  
+"Забавления":{en:"Entertainment",ru:"Развлечения",tr:"Eğlence",de:"Unterhaltung",es:"Ocio"},  
+"Пазаруване":{en:"Shopping",ru:"Покупки",tr:"Alışveriş",de:"Einkaufen",es:"Compras"}  
+};  
+  
+const get=(key,fallback)=>{  
+ try{const v=localStorage.getItem(key);return v===null?fallback:JSON.parse(v)}  
+ catch(e){return fallback}  
+};  
+  
+/*  
+Еднократно изчистване на тестовите финансови данни.  
+Категориите и езикът се запазват.  
+*/  
+if(localStorage.getItem("mm_clean_test_data_v1")!=="yes"){  
+ ["mm_expenses","mm_budgets","mm_monthly_budgets","mm_category_budgets",  
+  "mm_reserve_balance","mm_reserve_goal","mm_reserve_history"].forEach(k=>localStorage.removeItem(k));  
+ localStorage.setItem("mm_clean_test_data_v1","yes");  
+}  
+  
+let language=localStorage.getItem("mm_language")||"bg";  
+if(!translations[language])language="bg";  
+let categories=get("mm_categories",defaults);  
+let expenses=get("mm_expenses",[]);  
+let monthlyBudgets=get("mm_monthly_budgets",{});  
+let categoryBudgets=get("mm_category_budgets",{});  
+let reserveBalance=Number(get("mm_reserve_balance",0))||0;  
+let reserveGoal=Number(get("mm_reserve_goal",0))||0;  
+let reserveHistory=get("mm_reserve_history",[]);  
+let selectedMonth=new Date().toISOString().slice(0,7);  
+  
+function t(k){return translations[language][k]||k}  
+function money(n){  
+ const locales={en:"en-GB",bg:"bg-BG",ru:"ru-RU",tr:"tr-TR",de:"de-DE",es:"es-ES"};  
+ return new Intl.NumberFormat(locales[language],{style:"currency",currency:"EUR"}).format(Number(n)||0);  
+}  
+function categoryName(n){return categoryNames[n]?.[language]||n}  
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}  
+function save(){  
+ localStorage.setItem("mm_categories",JSON.stringify(categories));  
+ localStorage.setItem("mm_expenses",JSON.stringify(expenses));  
+ localStorage.setItem("mm_monthly_budgets",JSON.stringify(monthlyBudgets));  
+ localStorage.setItem("mm_category_budgets",JSON.stringify(categoryBudgets));  
+ localStorage.setItem("mm_reserve_balance",JSON.stringify(reserveBalance));  
+ localStorage.setItem("mm_reserve_goal",JSON.stringify(reserveGoal));  
+ localStorage.setItem("mm_reserve_history",JSON.stringify(reserveHistory));  
+ localStorage.setItem("mm_language",language);  
+}  
+function monthExpenses(m=selectedMonth){return expenses.filter(e=>String(e.date||"").slice(0,7)===m)}  
+function total(list){return list.reduce((s,e)=>s+(Number(e.amount)||0),0)}  
+function monthKey(d){return String(d||"").slice(0,7)}  
+  const localeMap = {
+  bg:"bg-BG",
+  en:"en-GB",
+  ru:"ru-RU",
+  tr:"tr-TR",
+  de:"de-DE",
+  es:"es-ES"
 };
 
-const defaults=["Храна","Транспорт","Сметки","Забавления","Пазаруване"];
-
-const categoryNames={
-"Храна":{en:"Food",ru:"Еда",tr:"Yemek",de:"Essen",es:"Comida"},
-"Транспорт":{en:"Transport",ru:"Транспорт",tr:"Ulaşım",de:"Transport",es:"Transporte"},
-"Сметки":{en:"Bills",ru:"Счета",tr:"Faturalar",de:"Rechnungen",es:"Facturas"},
-"Забавления":{en:"Entertainment",ru:"Развлечения",tr:"Eğlence",de:"Unterhaltung",es:"Ocio"},
-"Пазаруване":{en:"Shopping",ru:"Покупки",tr:"Alışveriş",de:"Einkaufen",es:"Compras"}
-};
-
-const localeMap={
-bg:"bg-BG",en:"en-GB",ru:"ru-RU",
-tr:"tr-TR",de:"de-DE",es:"es-ES"
-};
-
-const get=(key,fallback)=>{
- try{
-  const v=localStorage.getItem(key);
-  return v===null?fallback:JSON.parse(v);
- }catch(e){return fallback}
-};
-
-let language=localStorage.getItem("mm_language")||"bg";
-if(!translations[language])language="bg";
-
-let categories=get("mm_categories",defaults);
-let expenses=get("mm_expenses",[]);
-let monthlyBudgets=get("mm_monthly_budgets",{});
-let categoryBudgets=get("mm_category_budgets",{});
-let reserveBalance=Number(get("mm_reserve_balance",0))||0;
-let reserveGoal=Number(get("mm_reserve_goal",0))||0;
-let reserveHistory=get("mm_reserve_history",[]);
-
-function localDateString(date=new Date()){
- const y=date.getFullYear();
- const m=String(date.getMonth()+1).padStart(2,"0");
- const d=String(date.getDate()).padStart(2,"0");
- return `${y}-${m}-${d}`;
-}
-
-function currentMonth(){
- return localDateString().slice(0,7);
-}
-
-let selectedMonth=currentMonth();
-
-function parseLocalDate(value){
- const parts=String(value||"").split("-").map(Number);
- if(parts.length<2||!parts[0]||!parts[1])return new Date();
- return new Date(parts[0],parts[1]-1,parts[2]||1,12);
-}
-
-function monthName(value,style="long"){
- const date=parseLocalDate(value+"-01");
- return new Intl.DateTimeFormat(localeMap[language],{
-  month:style,year:"numeric"
- }).format(date);
+function monthName(value, style="long"){
+  const [year, month] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, 1, 12);
+  return new Intl.DateTimeFormat(localeMap[language], {
+    month: style,
+    year: "numeric"
+  }).format(date);
 }
 
 function shortMonth(value){
- return new Intl.DateTimeFormat(localeMap[language],{
-  month:"short"
- }).format(parseLocalDate(value+"-01"));
+  const [year, month] = value.split("-").map(Number);
+  return new Intl.DateTimeFormat(localeMap[language], {
+    month: "short"
+  }).format(new Date(year, month - 1, 1, 12));
 }
+function showPage(name){  
+ document.querySelectorAll(".screen").forEach(p=>p.classList.remove("active"));  
+ const page=$("page-"+name);  
+ if(page)page.classList.add("active");  
+ $("menu").open=false;  
+ window.scrollTo({top:0,behavior:"smooth"});  
+ if(name==="history")drawChart();  
+}  
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));  
+document.querySelectorAll("[data-home]").forEach(b=>b.addEventListener("click",()=>showPage("home")));  
+  
+function applyLanguage(){  
+ document.documentElement.lang=language;  
+ $("language").value=language;  
+ const map={  
+ tagline:"tagline",menuButton:"menu",monthTitle:"monthTitle",  
+ monthlyBudgetLabel:"monthlyBudgetLabel",saveMonthlyBudget:"saveMonthlyBudget",  
+ spentLabel:"spentLabel",remainingLabel:"remainingLabel",budgetLabel:"budgetLabel",  
+ percentLabel:"percentLabel",addExpenseTitle:"addExpenseTitle",  
+ expenseAmountLabel:"expenseAmountLabel",expenseNameLabel:"expenseNameLabel",  
+ expenseCategoryLabel:"expenseCategoryLabel",expenseDateLabel:"expenseDateLabel",  
+ expensesTitle:"expensesTitle",limitsTitle:"limitsTitle",  
+ categoriesTitle:"categoriesTitle",newCategoryTitle:"newCategoryTitle",  
+ addCategory:"addCategory",reserveTitle:"reserveTitle",  
+ reserveBalanceLabel:"reserveBalanceLabel",reserveGoalLabel:"reserveGoalLabel",  
+ reserveGoalInputLabel:"reserveGoalInputLabel",saveReserveGoal:"saveReserveGoal",  
+ reserveAmountLabel:"reserveAmountLabel",addReserve:"addReserve",  
+ withdrawReserve:"withdrawReserve",reserveHistoryTitle:"reserveHistoryTitle",  
+ historyTitle:"historyTitle",chartTitle:"chartTitle",  
+ menuCategories:"categoriesTitle",menuReserve:"reserveTitle",menuHistory:"historyTitle",  
+ backCategories:"home",backReserve:"home",backHistory:"home",cancelEdit:"cancelEdit"  
+ };  
+ Object.entries(map).forEach(([id,key])=>$(id).textContent=t(key));  
+ $("saveExpense").textContent=$("editingId").value?t("updateExpense"):t("saveExpense");  
+ $("expenseName").placeholder=t("description");  
+ $("newCategory").placeholder=t("categoryName");  
+ render();  
+}  
+  
+function render();
 
-function formatDate(value){
- if(!value)return "";
- return new Intl.DateTimeFormat(localeMap[language],{
-  day:"2-digit",month:"short",year:"numeric"
- }).format(parseLocalDate(value));
+if($("page-history").classList.contains("active")){
+  drawChart();
 }
+  }  
+ const list=monthExpenses(),spent=total(list);  
+ const budget=Number(monthlyBudgets[selectedMonth])||0;  
+ const remaining=budget-spent;  
+ const pct=budget>0?Math.round(spent/budget*100):0;  
+ $("spent").textContent=money(spent);  
+ $("remaining").textContent=money(remaining);  
+ $("remaining").className=remaining<0?"red":"green";  
+ $("budgetDisplay").textContent=money(budget);  
+ $("percent").textContent=pct+"%";  
+ $("budgetProgress").style.width=Math.min(pct,100)+"%";  
+ $("budgetProgress").style.background=pct>100?"#ef4444":"#22c55e";  
+ $("monthlyBudget").value=budget||"";  
+ renderCategorySelect();  
+ renderExpenses(list);  
+ renderCategories();  
+ renderLimits(list);  
+ renderReserve();  
+ renderMonthlyHistory();  
+ save();  
+}  
+  
+function renderCategorySelect(){  
+ const s=$("expenseCategory"),current=s.value;  
+ s.innerHTML=categories.map(c=>`<option value="${safe(c)}">${safe(categoryName(c))}</option>`).join("");  
+ if(categories.includes(current))s.value=current;  
+}  
+  
+function renderExpenses(list){  
+ if(!list.length){$("expensesList").innerHTML=`<div class="empty">${t("noExpenses")}</div>`;return}  
+ $("expensesList").innerHTML=list.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(e=>`  
+ <div class="item">  
+  <div class="row">  
+   <div><div class="item-title">${safe(e.name)||t("description")}</div>  
+   <div class="muted">${safe(categoryName(e.category||""))} · ${safe(e.date)}</div></div>  
+   <div class="amount red">${money(e.amount)}</div>  
+  </div>  
+  <div class="actions">  
+   <button class="small secondary" data-edit="${safe(e.id)}">${t("edit")}</button>  
+   <button class="small danger" data-delete="${safe(e.id)}">${t("delete")}</button>  
+  </div>  
+ </div>`).join("");  
+ $("expensesList").querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editExpense(b.dataset.edit));  
+ $("expensesList").querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteExpense(b.dataset.delete));  
+}  
+  
+function renderLimits(list){  
+ $("categoryLimits").innerHTML=categories.map((c,i)=>{  
+  const spent=total(list.filter(e=>e.category===c));  
+  const key=selectedMonth+"_"+c,limit=Number(categoryBudgets[key])||0;  
+  const pct=limit>0?Math.round(spent/limit*100):0;  
+  return `<div class="category-line">  
+   <div class="row"><strong>${safe(categoryName(c))}</strong><span>${money(spent)} / ${limit?money(limit):"—"}</span></div>  
+   <div class="progress"><div style="width:${Math.min(pct,100)}%;background:${pct>100?"#ef4444":"#22c55e"}"></div></div>  
+   <label>${t("limit")}</label>  
+   <div class="row"><input type="number" min="0" step="0.01" id="limit-${i}" value="${limit||""}" placeholder="">  
+   <button class="small" data-savecap="${i}">${t("saveLimit")}</button></div>  
+   <div class="muted">${limit?(pct>100?t("overLimit"):t("withinLimit")):""}</div>  
+  </div>`;  
+ }).join("")||`<div class="empty">${t("noCategories")}</div>`;  
+ $("categoryLimits").querySelectorAll("[data-savecap]").forEach(b=>b.onclick=()=>{  
+  const c=categories[Number(b.dataset.savecap)];  
+  const raw=$("limit-"+b.dataset.savecap).value;  
+  const value=Number(raw);  
+  if(raw.trim()===""||!Number.isFinite(value)||value<0)return alert(t("enterLimit"));  
+  categoryBudgets[selectedMonth+"_"+c]=value;  
+  render();  
+ });  
+}  
+  
+function renderCategories(){  
+ $("categoryList").innerHTML=categories.map(c=>`  
+ <div class="item row"><span>${safe(categoryName(c))}</span>  
+ <div class="actions"><button class="small secondary" data-rename="${safe(c)}">${t("rename")}</button>  
+ <button class="small danger" data-catdelete="${safe(c)}">${t("delete")}</button></div></div>  
+ `).join("")||`<div class="empty">${t("noCategories")}</div>`;  
+ $("categoryList").querySelectorAll("[data-rename]").forEach(b=>b.onclick=()=>renameCategory(b.dataset.rename));  
+ $("categoryList").querySelectorAll("[data-catdelete]").forEach(b=>b.onclick=()=>deleteCategory(b.dataset.catdelete));  
+}  
+  
+function renderReserve(){  
+ $("reserveBalance").textContent=money(reserveBalance);  
+ $("reserveGoalDisplay").textContent=money(reserveGoal);  
+ $("reserveGoalInput").value=reserveGoal||"";  
+ $("reserveProgress").style.width=Math.min(reserveGoal>0?reserveBalance/reserveGoal*100:0,100)+"%";  
+ if(!reserveHistory.length){$("reserveHistory").innerHTML=`<div class="empty">${t("noReserveHistory")}</div>`;return}  
+ $("reserveHistory").innerHTML=reserveHistory.slice().reverse().map(h=>`  
+ <div class="item row"><div><div>${safe(h.type)}</div><div class="muted">${safe(h.date)}</div></div>  
+ <strong class="${h.amount>=0?"green":"red"}">${money(h.amount)}</strong></div>`).join("");  
+}  
+  function renderMonthlyHistory(){
+  const months = [...new Set(expenses.map(e => monthKey(e.date)))]
+    .filter(Boolean);
 
-function t(key){
- return translations[language][key]||translations.bg[key]||key;
-}
+  if(!months.includes(selectedMonth)) months.push(selectedMonth);
 
-function money(n){
- return new Intl.NumberFormat(localeMap[language],{
-  style:"currency",currency:"EUR"
- }).format(Number(n)||0);
-}
+  months.sort().reverse();
 
-function categoryName(name){
- return categoryNames[name]?.[language]||name;
-}
+  $("monthlyHistory").innerHTML = months.map(m => {
+    const spent = total(monthExpenses(m));
+    const budget = Number(monthlyBudgets[m]) || 0;
 
-function safe(s){
- return String(s??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-
-function save(){
- localStorage.setItem("mm_categories",JSON.stringify(categories));
- localStorage.setItem("mm_expenses",JSON.stringify(expenses));
- localStorage.setItem("mm_monthly_budgets",JSON.stringify(monthlyBudgets));
- localStorage.setItem("mm_category_budgets",JSON.stringify(categoryBudgets));
- localStorage.setItem("mm_reserve_balance",JSON.stringify(reserveBalance));
- localStorage.setItem("mm_reserve_goal",JSON.stringify(reserveGoal));
- localStorage.setItem("mm_reserve_history",JSON.stringify(reserveHistory));
- localStorage.setItem("mm_language",language);
-}
-
-function monthExpenses(m=selectedMonth){
- return expenses.filter(e=>String(e.date||"").slice(0,7)===m);
-}
-
-function total(list){
- return list.reduce((s,e)=>s+(Number(e.amount)||0),0);
-}
-
-function monthKey(date){
- return String(date||"").slice(0,7);
-}
-
-function showPage(name){
- document.querySelectorAll(".screen").forEach(p=>p.classList.remove("active"));
- const page=$("page-"+name);
- if(page)page.classList.add("active");
- $("menu").open=false;
- window.scrollTo({top:0,behavior:"smooth"});
- if(name==="history")drawChart();
-}
-
-document.querySelectorAll("[data-page]").forEach(b=>
- b.addEventListener("click",()=>showPage(b.dataset.page))
-);
-
-document.querySelectorAll("[data-home]").forEach(b=>
- b.addEventListener("click",()=>showPage("home"))
-);
-
-function applyLanguage(){
- document.documentElement.lang=language;
- $("language").value=language;
-
- const map={
-  tagline:"tagline",menuButton:"menu",monthTitle:"monthTitle",
-  monthlyBudgetLabel:"monthlyBudgetLabel",saveMonthlyBudget:"saveMonthlyBudget",
-  spentLabel:"spentLabel",remainingLabel:"remainingLabel",budgetLabel:"budgetLabel",
-  percentLabel:"percentLabel",addExpenseTitle:"addExpenseTitle",
-  expenseAmountLabel:"expenseAmountLabel",expenseNameLabel:"expenseNameLabel",
-  expenseCategoryLabel:"expenseCategoryLabel",expenseDateLabel:"expenseDateLabel",
-  expensesTitle:"expensesTitle",limitsTitle:"limitsTitle",
-  categoriesTitle:"categoriesTitle",newCategoryTitle:"newCategoryTitle",
-  addCategory:"addCategory",reserveTitle:"reserveTitle",
-  reserveBalanceLabel:"reserveBalanceLabel",reserveGoalLabel:"reserveGoalLabel",
-  reserveGoalInputLabel:"reserveGoalInputLabel",saveReserveGoal:"saveReserveGoal",
-  reserveAmountLabel:"reserveAmountLabel",addReserve:"addReserve",
-  withdrawReserve:"withdrawReserve",reserveHistoryTitle:"reserveHistoryTitle",
-  historyTitle:"historyTitle",chartTitle:"chartTitle",
-  menuCategories:"categoriesTitle",menuReserve:"reserveTitle",
-  menuHistory:"historyTitle",backCategories:"home",
-  backReserve:"home",backHistory:"home",cancelEdit:"cancelEdit"
- };
-
- Object.entries(map).forEach(([id,key])=>$(id).textContent=t(key));
-
- $("saveExpense").textContent=$("editingId").value?
-  t("updateExpense"):t("saveExpense");
-
- $("expenseName").placeholder=t("description");
- $("newCategory").placeholder=t("categoryName");
-
- render();
-}function render(){
- const list=monthExpenses();
- const spent=total(list);
- const budget=Number(monthlyBudgets[selectedMonth])||0;
- const remaining=budget-spent;
- const pct=budget>0?Math.round(spent/budget*100):0;
-
- $("month").value=selectedMonth;
- $("spent").textContent=money(spent);
- $("remaining").textContent=money(remaining);
- $("remaining").className=remaining<0?"red":"green";
- $("budgetDisplay").textContent=money(budget);
- $("percent").textContent=pct+"%";
- $("budgetProgress").style.width=Math.min(pct,100)+"%";
- $("budgetProgress").style.background=pct>100?"#ef4444":"#22c55e";
- $("monthlyBudget").value=budget||"";
-
- renderCategorySelect();
- renderExpenses(list);
- renderCategories();
- renderLimits(list);
- renderReserve();
- renderMonthlyHistory();
-
- save();
-}
-
-function renderCategorySelect(){
- const s=$("expenseCategory");
- const current=s.value;
-
- s.innerHTML=categories.map(c=>
-  `<option value="${safe(c)}">${safe(categoryName(c))}</option>`
- ).join("");
-
- if(categories.includes(current))s.value=current;
-}
-
-function renderExpenses(list){
- if(!list.length){
-  $("expensesList").innerHTML=
-   `<div class="empty">${t("noExpenses")}</div>`;
-  return;
- }
-
- $("expensesList").innerHTML=list.slice()
-  .sort((a,b)=>String(b.date).localeCompare(String(a.date)))
-  .map(e=>`
-   <div class="item">
-    <div class="row">
-     <div>
-      <div class="item-title">${safe(e.name)||t("description")}</div>
-      <div class="muted">${safe(categoryName(e.category||""))} · ${safe(formatDate(e.date))}</div>
-     </div>
-     <div class="amount red">${money(e.amount)}</div>
-    </div>
-    <div class="actions">
-     <button class="small secondary" data-edit="${safe(e.id)}">${t("edit")}</button>
-     <button class="small danger" data-delete="${safe(e.id)}">${t("delete")}</button>
-    </div>
-   </div>
-  `).join("");
-
- $("expensesList").querySelectorAll("[data-edit]").forEach(b=>
-  b.onclick=()=>editExpense(b.dataset.edit)
- );
-
- $("expensesList").querySelectorAll("[data-delete]").forEach(b=>
-  b.onclick=()=>deleteExpense(b.dataset.delete)
- );
-}
-
-function renderLimits(list){
- $("categoryLimits").innerHTML=categories.map((c,i)=>{
-  const spent=total(list.filter(e=>e.category===c));
-  const key=selectedMonth+"_"+c;
-  const limit=Number(categoryBudgets[key])||0;
-  const pct=limit>0?Math.round(spent/limit*100):0;
-
-  return `
-   <div class="category-line">
-    <div class="row">
-     <strong>${safe(categoryName(c))}</strong>
-     <span>${money(spent)} / ${limit?money(limit):"—"}</span>
-    </div>
-    <div class="progress">
-     <div style="width:${Math.min(pct,100)}%;background:${pct>100?"#ef4444":"#22c55e"}"></div>
-    </div>
-    <label>${t("limit")}</label>
-    <div class="row">
-     <input type="number" min="0" step="0.01" id="limit-${i}" value="${limit||""}" placeholder="">
-     <button class="small" data-savecap="${i}">${t("saveLimit")}</button>
-    </div>
-    <div class="muted">${limit?(pct>100?t("overLimit"):t("withinLimit")):""}</div>
-   </div>
-  `;
- }).join("")||`<div class="empty">${t("noCategories")}</div>`;
-
- $("categoryLimits").querySelectorAll("[data-savecap]").forEach(b=>{
-  b.onclick=()=>{
-   const i=Number(b.dataset.savecap);
-   const c=categories[i];
-   const raw=$("limit-"+i).value;
-   const value=Number(raw);
-
-   if(raw.trim()===""||!Number.isFinite(value)||value<0)
-    return alert(t("enterLimit"));
-
-   categoryBudgets[selectedMonth+"_"+c]=value;
-   render();
-  };
- });
-}
-
-function renderCategories(){
- $("categoryList").innerHTML=categories.map(c=>`
-  <div class="item row">
-   <span>${safe(categoryName(c))}</span>
-   <div class="actions">
-    <button class="small secondary" data-rename="${safe(c)}">${t("rename")}</button>
-    <button class="small danger" data-catdelete="${safe(c)}">${t("delete")}</button>
-   </div>
-  </div>
- `).join("")||`<div class="empty">${t("noCategories")}</div>`;
-
- $("categoryList").querySelectorAll("[data-rename]").forEach(b=>
-  b.onclick=()=>renameCategory(b.dataset.rename)
- );
-
- $("categoryList").querySelectorAll("[data-catdelete]").forEach(b=>
-  b.onclick=()=>deleteCategory(b.dataset.catdelete)
- );
-}
-
-function renderReserve(){
- $("reserveBalance").textContent=money(reserveBalance);
- $("reserveGoalDisplay").textContent=money(reserveGoal);
- $("reserveGoalInput").value=reserveGoal||"";
-
- const progress=reserveGoal>0?
-  reserveBalance/reserveGoal*100:0;
-
- $("reserveProgress").style.width=Math.min(progress,100)+"%";
-
- if(!reserveHistory.length){
-  $("reserveHistory").innerHTML=
-   `<div class="empty">${t("noReserveHistory")}</div>`;
-  return;
- }
-
- $("reserveHistory").innerHTML=reserveHistory.slice().reverse().map(h=>`
-  <div class="item row">
-   <div>
-    <div>${safe(h.type)}</div>
-    <div class="muted">${safe(formatDate(h.date))}</div>
-   </div>
-   <strong class="${h.amount>=0?"green":"red"}">${money(h.amount)}</strong>
-  </div>
- `).join("");
-}
-
-function renderMonthlyHistory(){
- const months=[
-  ...new Set(expenses.map(e=>monthKey(e.date)))
- ].filter(Boolean);
-
- if(!months.includes(selectedMonth))months.push(selectedMonth);
-
- months.sort().reverse();
-
- $("monthlyHistory").innerHTML=months.map(m=>{
-  const spent=total(monthExpenses(m));
-  const budget=Number(monthlyBudgets[m])||0;
-
-  return `
-   <div class="item row">
-    <div>
-     <strong>${safe(monthName(m))}</strong>
-     <div class="muted">
-      ${t("monthBudget")}: ${budget?money(budget):t("noBudget")}
-     </div>
-    </div>
-    <strong class="red">${money(spent)}</strong>
-   </div>
-  `;
- }).join("")||`<div class="empty">${t("noHistory")}</div>`;
-}
-
+    return `<div class="item row">
+      <div>
+        <strong>${safe(monthName(m))}</strong>
+        <div class="muted">
+          ${t("monthBudget")}: ${budget ? money(budget) : t("noBudget")}
+        </div>
+      </div>
+      <strong class="red">${money(spent)}</strong>
+    </div>`;
+  }).join("") || `<div class="empty">${t("noHistory")}</div>`;
+  }
+  
 function drawChart(){
- const canvas=$("chart");
- const ctx=canvas.getContext("2d");
- const w=canvas.width;
- const h=canvas.height;
+  const canvas = $("chart");
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
 
- ctx.clearRect(0,0,w,h);
+  ctx.clearRect(0, 0, w, h);
 
- const months=[];
- const base=parseLocalDate(selectedMonth+"-01");
+  const months = [];
+  const base = new Date(selectedMonth + "-01T12:00:00");
 
- for(let i=5;i>=0;i--){
-  const d=new Date(base.getFullYear(),base.getMonth()-i,1,12);
-  months.push(
-   d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")
-  );
- }
+  for(let i = 5; i >= 0; i--){
+    const d = new Date(
+      base.getFullYear(),
+      base.getMonth() - i,
+      1
+    );
 
- const values=months.map(m=>total(monthExpenses(m)));
- const max=Math.max(...values,1);
-
- ctx.strokeStyle="#34465e";
- ctx.fillStyle="#a9b8ca";
- ctx.font="12px Arial";
- ctx.textAlign="center";
-
- const left=35;
- const right=15;
- const top=15;
- const bottom=35;
- const chartH=h-top-bottom;
- const chartW=w-left-right;
-
- for(let i=0;i<4;i++){
-  const y=top+i*chartH/3;
-  ctx.beginPath();
-  ctx.moveTo(left,y);
-  ctx.lineTo(w-right,y);
-  ctx.stroke();
- }
-
- const gap=chartW/6;
-
- values.forEach((v,i)=>{
-  const barH=v/max*(chartH-10);
-  const x=left+i*gap+gap*.2;
-  const y=top+chartH-barH;
-
-  ctx.fillStyle="#22c55e";
-  ctx.fillRect(x,y,gap*.6,barH);
-
-  ctx.fillStyle="#a9b8ca";
-  ctx.fillText(shortMonth(months[i]),x+gap*.3,h-12);
-
-  if(v>0){
-   ctx.fillStyle="#f1f5f9";
-   ctx.fillText(
-    Math.round(v),
-    x+gap*.3,
-    Math.max(y-5,10)
-   );
+    months.push(
+      d.getFullYear() + "-" +
+      String(d.getMonth() + 1).padStart(2, "0")
+    );
   }
- });
-}
 
-function resetExpenseForm(){
- $("editingId").value="";
- $("expenseName").value="";
- $("expenseAmount").value="";
- $("expenseDate").value=localDateString();
+  const values = months.map(m => total(monthExpenses(m)));
+  const max = Math.max(...values, 1);
 
- $("saveExpense").textContent=t("saveExpense");
- $("cancelEdit").hidden=true;
-}
+  ctx.strokeStyle = "#34465e";
+  ctx.fillStyle = "#a9b8ca";
+  ctx.font = "12px Arial";
+  ctx.textAlign = "center";
 
-function editExpense(id){
- const e=expenses.find(x=>String(x.id)===String(id));
- if(!e)return;
+  const left = 35, right = 15, top = 15, bottom = 35;
+  const chartH = h - top - bottom;
+  const chartW = w - left - right;
 
- $("editingId").value=e.id;
- $("expenseName").value=e.name||"";
- $("expenseAmount").value=e.amount;
- $("expenseDate").value=e.date;
- $("expenseCategory").value=e.category;
-
- $("saveExpense").textContent=t("updateExpense");
- $("cancelEdit").hidden=false;
-
- showPage("home");
- $("addExpenseTitle").scrollIntoView({behavior:"smooth"});
-}
-
-function deleteExpense(id){
- if(!confirm(t("confirmDelete")))return;
-
- expenses=expenses.filter(e=>String(e.id)!==String(id));
-
- if(String($("editingId").value)===String(id))
-  resetExpenseForm();
-
- render();
-}
-
-function renameCategory(oldName){
- const name=prompt(t("newName"),oldName);
- if(name===null)return;
-
- const clean=name.trim();
-
- if(!clean)return alert(t("enterName"));
-
- if(categories.some(c=>
-  c.toLowerCase()===clean.toLowerCase()&&c!==oldName
- ))return alert(t("categoryExists"));
-
- categories=categories.map(c=>c===oldName?clean:c);
-
- expenses=expenses.map(e=>
-  e.category===oldName?{...e,category:clean}:e
- );
-
- Object.keys(categoryBudgets).forEach(key=>{
-  if(key.endsWith("_"+oldName)){
-   const newKey=key.slice(0,-oldName.length)+clean;
-   categoryBudgets[newKey]=categoryBudgets[key];
-   delete categoryBudgets[key];
+  for(let i = 0; i < 4; i++){
+    const y = top + i * chartH / 3;
+    ctx.beginPath();
+    ctx.moveTo(left, y);
+    ctx.lineTo(w - right, y);
+    ctx.stroke();
   }
- });
 
- render();
-}
+  const gap = chartW / 6;
 
-function deleteCategory(name){
- if(!confirm(t("confirmCategory")))return;
+  values.forEach((v, i) => {
+    const barH = v / max * (chartH - 10);
+    const x = left + i * gap + gap * 0.2;
+    const y = top + chartH - barH;
 
- categories=categories.filter(c=>c!==name);
+    ctx.fillStyle = "#22c55e";
+    ctx.fillRect(x, y, gap * 0.6, barH);
 
- expenses=expenses.map(e=>
-  e.category===name?{...e,category:""}:e
- );
+    ctx.fillStyle = "#a9b8ca";
+    ctx.fillText(shortMonth(months[i]), x + gap * 0.3, h - 12);
 
- Object.keys(categoryBudgets).forEach(k=>{
-  if(k.endsWith("_"+name))delete categoryBudgets[k];
- });
-
- render();
-}
-
-$("language").addEventListener("change",e=>{
- language=e.target.value;
- applyLanguage();
-});
-
-$("month").value=selectedMonth;
-
-$("month").addEventListener("change",e=>{
- if(e.target.value){
-  selectedMonth=e.target.value;
-  render();
- }
-});
-
-$("saveMonthlyBudget").addEventListener("click",()=>{
- const raw=$("monthlyBudget").value;
- const value=Number(raw);
-
- if(raw.trim()===""||!Number.isFinite(value)||value<0)
-  return alert(t("enterAmount"));
-
- monthlyBudgets[selectedMonth]=value;
- render();
-});
-
-$("saveExpense").addEventListener("click",()=>{
- const name=$("expenseName").value.trim();
- const raw=$("expenseAmount").value;
- const amount=Number(raw);
- const date=$("expenseDate").value;
- const category=$("expenseCategory").value;
-
- if(raw.trim()===""||!Number.isFinite(amount)||amount<=0)
-  return alert(t("enterAmount"));
-
- if(!date)return alert(t("dateError"));
-
- const id=$("editingId").value;
-
- if(id){
-  const i=expenses.findIndex(e=>String(e.id)===String(id));
-
-  if(i>=0){
-   expenses[i]={
-    ...expenses[i],
-    name,amount,date,category
-   };
-  }
- }else{
-  expenses.push({
-   id:String(Date.now()),
-   name,amount,date,category
+    if(v > 0){
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillText(
+        Math.round(v),
+        x + gap * 0.3,
+        Math.max(y - 5, 10)
+      );
+    }
   });
- }
-
- selectedMonth=date.slice(0,7);
- $("month").value=selectedMonth;
-
- resetExpenseForm();
- render();
-});
-
-$("cancelEdit").addEventListener("click",resetExpenseForm);
-
-$("addCategory").addEventListener("click",()=>{
- const name=$("newCategory").value.trim();
-
- if(!name)return alert(t("enterName"));
-
- if(categories.some(c=>c.toLowerCase()===name.toLowerCase()))
-  return alert(t("categoryExists"));
-
- categories.push(name);
- $("newCategory").value="";
- render();
-});
-
-$("saveReserveGoal").addEventListener("click",()=>{
- const raw=$("reserveGoalInput").value;
- const value=Number(raw);
-
- if(raw.trim()===""||!Number.isFinite(value)||value<0)
-  return alert(t("enterGoal"));
-
- reserveGoal=value;
- render();
-});
-
-function reserveMovement(amount,type){
- reserveBalance=Math.round((reserveBalance+amount)*100)/100;
-
- reserveHistory.push({
-  type,
-  amount,
-  date:localDateString()
- });
-
- render();
 }
-
-$("addReserve").addEventListener("click",()=>{
- const raw=$("reserveAmount").value;
- const amount=Number(raw);
-
- if(raw.trim()===""||!Number.isFinite(amount)||amount<=0)
-  return alert(t("enterAmount"));
-
- reserveMovement(amount,t("reserveAdd"));
- $("reserveAmount").value="";
-});
-
-$("withdrawReserve").addEventListener("click",()=>{
- const raw=$("reserveAmount").value;
- const amount=Number(raw);
-
- if(raw.trim()===""||!Number.isFinite(amount)||
-    amount<=0||amount>reserveBalance)
-  return alert(t("enterAmount"));
-
- reserveMovement(-amount,t("reserveWithdraw"));
- $("reserveAmount").value="";
-});
-
-$("expenseDate").value=localDateString();
-
-applyLanguage();
-
-</script>
-</body>
+  
+function resetExpenseForm(){  
+ $("editingId").value="";$("expenseName").value="";$("expenseAmount").value="";  
+ $("expenseDate").value=new Date().toISOString().slice(0,10);  
+ $("saveExpense").textContent=t("saveExpense");$("cancelEdit").hidden=true;  
+}  
+function editExpense(id){  
+ const e=expenses.find(x=>String(x.id)===String(id));if(!e)return;  
+ $("editingId").value=e.id;$("expenseName").value=e.name||"";  
+ $("expenseAmount").value=e.amount;$("expenseDate").value=e.date;  
+ $("expenseCategory").value=e.category;$("saveExpense").textContent=t("updateExpense");  
+ $("cancelEdit").hidden=false;showPage("home");$("addExpenseTitle").scrollIntoView({behavior:"smooth"});  
+}  
+function deleteExpense(id){  
+ if(!confirm(t("confirmDelete")))return;  
+ expenses=expenses.filter(e=>String(e.id)!==String(id));  
+ if(String($("editingId").value)===String(id))resetExpenseForm();  
+ render();  
+}  
+function renameCategory(oldName){  
+ const name=prompt(t("newName"),oldName);if(name===null)return;  
+ const clean=name.trim();if(!clean)return alert(t("enterName"));  
+ if(categories.some(c=>c.toLowerCase()===clean.toLowerCase()&&c!==oldName))return alert(t("categoryExists"));  
+ categories=categories.map(c=>c===oldName?clean:c);  
+ expenses=expenses.map(e=>e.category===oldName?{...e,category:clean}:e);  
+ Object.keys(categoryBudgets).forEach(key=>{  
+  if(key.endsWith("_"+oldName)){const nk=key.slice(0,-oldName.length)+clean;categoryBudgets[nk]=categoryBudgets[key];delete categoryBudgets[key]}  
+ });  
+ render();  
+}  
+function deleteCategory(name){  
+ if(!confirm(t("confirmCategory")))return;  
+ categories=categories.filter(c=>c!==name);  
+ expenses=expenses.map(e=>e.category===name?{...e,category:""}:e);  
+ Object.keys(categoryBudgets).forEach(k=>{if(k.endsWith("_"+name))delete categoryBudgets[k]});  
+ render();  
+}  
+  
+$("language").addEventListener("change",e=>{language=e.target.value;applyLanguage()});  
+$("month").value=selectedMonth;  
+$("month").addEventListener("change",e=>{if(e.target.value){selectedMonth=e.target.value;render()}});  
+$("saveMonthlyBudget").addEventListener("click",()=>{  
+ const raw=$("monthlyBudget").value,value=Number(raw);  
+ if(raw.trim()===""||!Number.isFinite(value)||value<0)return alert(t("enterAmount"));  
+ monthlyBudgets[selectedMonth]=value;render();  
+});  
+$("saveExpense").addEventListener("click",()=>{  
+ const name=$("expenseName").value.trim(),raw=$("expenseAmount").value;  
+ const amount=Number(raw),date=$("expenseDate").value,category=$("expenseCategory").value;  
+ if(raw.trim()===""||!Number.isFinite(amount)||amount<=0)return alert(t("enterAmount"));  
+ if(!date)return alert(t("dateError"));  
+ const id=$("editingId").value;  
+ if(id){const i=expenses.findIndex(e=>String(e.id)===String(id));if(i>=0)expenses[i]={...expenses[i],name,amount,date,category}}  
+ else expenses.push({id:String(Date.now()),name,amount,date,category});  
+ selectedMonth=date.slice(0,7);$("month").value=selectedMonth;  
+ resetExpenseForm();render();  
+});  
+$("cancelEdit").addEventListener("click",resetExpenseForm);  
+$("addCategory").addEventListener("click",()=>{  
+ const name=$("newCategory").value.trim();if(!name)return alert(t("enterName"));  
+ if(categories.some(c=>c.toLowerCase()===name.toLowerCase()))return alert(t("categoryExists"));  
+ categories.push(name);$("newCategory").value="";render();  
+});  
+$("saveReserveGoal").addEventListener("click",()=>{  
+ const raw=$("reserveGoalInput").value,value=Number(raw);  
+ if(raw.trim()===""||!Number.isFinite(value)||value<0)return alert(t("enterGoal"));  
+ reserveGoal=value;render();  
+});  
+function reserveMovement(amount,type){  
+ reserveBalance=Math.round((reserveBalance+amount)*100)/100;  
+ reserveHistory.push({type,amount,date:new Date().toISOString().slice(0,10)});  
+ render();  
+}  
+$("addReserve").addEventListener("click",()=>{  
+ const raw=$("reserveAmount").value,amount=Number(raw);  
+ if(raw.trim()===""||!Number.isFinite(amount)||amount<=0)return alert(t("enterAmount"));  
+ reserveMovement(amount,t("reserveAdd"));$("reserveAmount").value="";  
+});  
+$("withdrawReserve").addEventListener("click",()=>{  
+ const raw=$("reserveAmount").value,amount=Number(raw);  
+ if(raw.trim()===""||!Number.isFinite(amount)||amount<=0||amount>reserveBalance)return alert(t("enterAmount"));  
+ reserveMovement(-amount,t("reserveWithdraw"));$("reserveAmount").value="";  
+});  
+  
+$("expenseDate").value=new Date().toISOString().slice(0,10);  
+applyLanguage();  
+</script>  </body>  
 </html>
