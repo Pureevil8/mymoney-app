@@ -360,30 +360,7 @@ function save(){
 function monthExpenses(m=selectedMonth){return expenses.filter(e=>String(e.date||"").slice(0,7)===m)}  
 function total(list){return list.reduce((s,e)=>s+(Number(e.amount)||0),0)}  
 function monthKey(d){return String(d||"").slice(0,7)}  
-  const localeMap = {
-  bg:"bg-BG",
-  en:"en-GB",
-  ru:"ru-RU",
-  tr:"tr-TR",
-  de:"de-DE",
-  es:"es-ES"
-};
-
-function monthName(value, style="long"){
-  const [year, month] = value.split("-").map(Number);
-  const date = new Date(year, month - 1, 1, 12);
-  return new Intl.DateTimeFormat(localeMap[language], {
-    month: style,
-    year: "numeric"
-  }).format(date);
-}
-
-function shortMonth(value){
-  const [year, month] = value.split("-").map(Number);
-  return new Intl.DateTimeFormat(localeMap[language], {
-    month: "short"
-  }).format(new Date(year, month - 1, 1, 12));
-}
+  
 function showPage(name){  
  document.querySelectorAll(".screen").forEach(p=>p.classList.remove("active"));  
  const page=$("page-"+name);  
@@ -423,12 +400,7 @@ function applyLanguage(){
  render();  
 }  
   
-function render();
-
-if($("page-history").classList.contains("active")){
-  drawChart();
-}
-  }  
+function render(){  
  const list=monthExpenses(),spent=total(list);  
  const budget=Number(monthlyBudgets[selectedMonth])||0;  
  const remaining=budget-spent;  
@@ -518,96 +490,36 @@ function renderReserve(){
  <div class="item row"><div><div>${safe(h.type)}</div><div class="muted">${safe(h.date)}</div></div>  
  <strong class="${h.amount>=0?"green":"red"}">${money(h.amount)}</strong></div>`).join("");  
 }  
-  function renderMonthlyHistory(){
-  const months = [...new Set(expenses.map(e => monthKey(e.date)))]
-    .filter(Boolean);
-
-  if(!months.includes(selectedMonth)) months.push(selectedMonth);
-
-  months.sort().reverse();
-
-  $("monthlyHistory").innerHTML = months.map(m => {
-    const spent = total(monthExpenses(m));
-    const budget = Number(monthlyBudgets[m]) || 0;
-
-    return `<div class="item row">
-      <div>
-        <strong>${safe(monthName(m))}</strong>
-        <div class="muted">
-          ${t("monthBudget")}: ${budget ? money(budget) : t("noBudget")}
-        </div>
-      </div>
-      <strong class="red">${money(spent)}</strong>
-    </div>`;
-  }).join("") || `<div class="empty">${t("noHistory")}</div>`;
-  }
   
-function drawChart(){
-  const canvas = $("chart");
-  const ctx = canvas.getContext("2d");
-  const w = canvas.width, h = canvas.height;
-
-  ctx.clearRect(0, 0, w, h);
-
-  const months = [];
-  const base = new Date(selectedMonth + "-01T12:00:00");
-
-  for(let i = 5; i >= 0; i--){
-    const d = new Date(
-      base.getFullYear(),
-      base.getMonth() - i,
-      1
-    );
-
-    months.push(
-      d.getFullYear() + "-" +
-      String(d.getMonth() + 1).padStart(2, "0")
-    );
-  }
-
-  const values = months.map(m => total(monthExpenses(m)));
-  const max = Math.max(...values, 1);
-
-  ctx.strokeStyle = "#34465e";
-  ctx.fillStyle = "#a9b8ca";
-  ctx.font = "12px Arial";
-  ctx.textAlign = "center";
-
-  const left = 35, right = 15, top = 15, bottom = 35;
-  const chartH = h - top - bottom;
-  const chartW = w - left - right;
-
-  for(let i = 0; i < 4; i++){
-    const y = top + i * chartH / 3;
-    ctx.beginPath();
-    ctx.moveTo(left, y);
-    ctx.lineTo(w - right, y);
-    ctx.stroke();
-  }
-
-  const gap = chartW / 6;
-
-  values.forEach((v, i) => {
-    const barH = v / max * (chartH - 10);
-    const x = left + i * gap + gap * 0.2;
-    const y = top + chartH - barH;
-
-    ctx.fillStyle = "#22c55e";
-    ctx.fillRect(x, y, gap * 0.6, barH);
-
-    ctx.fillStyle = "#a9b8ca";
-    ctx.fillText(shortMonth(months[i]), x + gap * 0.3, h - 12);
-
-    if(v > 0){
-      ctx.fillStyle = "#f1f5f9";
-      ctx.fillText(
-        Math.round(v),
-        x + gap * 0.3,
-        Math.max(y - 5, 10)
-      );
-    }
-  });
-}
+function renderMonthlyHistory(){  
+ const months=[...new Set(expenses.map(e=>monthKey(e.date)))].filter(Boolean);  
+ if(!months.includes(selectedMonth))months.push(selectedMonth);  
+ months.sort().reverse();  
+ $("monthlyHistory").innerHTML=months.map(m=>{  
+  const spent=total(monthExpenses(m)),budget=Number(monthlyBudgets[m])||0;  
+  return `<div class="item row"><div><strong>${safe(m)}</strong>  
+  <div class="muted">${t("monthBudget")}: ${budget?money(budget):t("noBudget")}</div></div>  
+  <strong class="red">${money(spent)}</strong></div>`;  
+ }).join("")||`<div class="empty">${t("noHistory")}</div>`;  
+}  
+  
+function drawChart(){  
+ const canvas=$("chart"),ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;  
+ ctx.clearRect(0,0,w,h);  
+ const months=[],base=new Date(selectedMonth+"-01T12:00:00");  
+ for(let i=5;i>=0;i--){const d=new Date(base.getFullYear(),base.getMonth()-i,1);months.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"))}  
+ const values=months.map(m=>total(monthExpenses(m))),max=Math.max(...values,1);  
+ ctx.strokeStyle="#34465e";ctx.fillStyle="#a9b8ca";ctx.font="12px Arial";ctx.textAlign="center";  
+ const left=35,right=15,top=15,bottom=35,chartH=h-top-bottom,chartW=w-left-right;  
+ for(let i=0;i<4;i++){const y=top+i*chartH/3;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke()}  
+ const gap=chartW/6;  
+ values.forEach((v,i)=>{  
+  const barH=v/max*(chartH-10),x=left+i*gap+gap*.2,y=top+chartH-barH;  
+  ctx.fillStyle="#22c55e";ctx.fillRect(x,y,gap*.6,barH);  
+  ctx.fillStyle="#a9b8ca";ctx.fillText(months[i].slice(5),x+gap*.3,h-12);  
+  if(v>0){ctx.fillStyle="#f1f5f9";ctx.fillText(Math.round(v),x+gap*.3,Math.max(y-5,10))}  
+ });  
+}  
   
 function resetExpenseForm(){  
  $("editingId").value="";$("expenseName").value="";$("expenseAmount").value="";  
