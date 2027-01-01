@@ -360,6 +360,31 @@ function save(){
 function monthExpenses(m=selectedMonth){return expenses.filter(e=>String(e.date||"").slice(0,7)===m)}  
 function total(list){return list.reduce((s,e)=>s+(Number(e.amount)||0),0)}  
 function monthKey(d){return String(d||"").slice(0,7)}  
+
+const localeForLanguage = {
+  en: "en-GB",
+  bg: "bg-BG",
+  ru: "ru-RU",
+  tr: "tr-TR",
+  de: "de-DE",
+  es: "es-ES"
+};
+
+function formatMonth(monthKey, options = { month: "long", year: "numeric" }) {
+  const [year, month] = monthKey.split("-").map(Number);
+  const date = new Date(year, month - 1, 1, 12);
+  return new Intl.DateTimeFormat(localeForLanguage[language], options).format(date);
+}
+
+function formatDate(dateKey) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  const date = new Date(year, month - 1, day, 12);
+  return new Intl.DateTimeFormat(localeForLanguage[language], {
+    year: "numeric",
+    month: "short",
+    day: "numeric"
+  }).format(date);
+}
   
 function showPage(name){  
  document.querySelectorAll(".screen").forEach(p=>p.classList.remove("active"));  
